@@ -2492,7 +2492,7 @@ if (typeof document !== 'undefined') (function () {
     const cards = $('set-app').value === 'cards';
     const mode = $('set-app').value;
     for (const el of $('item').querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(mode);
-    if (mode === 'trail') { note.textContent = bank === 'loading' ? 'Carregando o banco de questões…' : trails.length ? 'Trilha disponível: ' + trails.map(t => t.subject).join(', ') + '. Lições de ' + LESSON_SIZE + ' cartões, em sequência; o que você erra volta até acertar. As outras matérias chegam em seguida.' : 'Ainda não há trilha montada.'; return; }
+    if (mode === 'trail') { note.textContent = bank === 'loading' ? 'Carregando o banco de questões…' : trails.length ? 'Trilha disponível: ' + trails.map(t => t.subject).join(', ') + '. Lições de ' + LESSON_SIZE + ' cartões, em sequência; o que você erra volta até acertar. As demais matérias chegam em seguida.' : 'Ainda não há trilha montada.'; return; }
     if (cards) {
       const pool = cardPoolFor(sel.value, $('set-src').value), t = today(), nf = v => v.toLocaleString('pt-BR');
       const due = pool.filter(q => { const r = srs[q.id]; return r && r.s === 1 && r.d <= t; }).length, pri = pool.filter(q => q.p && !srs[q.id]).length;
@@ -2517,7 +2517,7 @@ if (typeof document !== 'undefined') (function () {
     if (!loading && trails.length) {
       const tr = buildTrail(trails.some(x => x.subject === prefs.trail) ? prefs.trail : trails[0].subject), all = tr ? tr.units.flatMap(u => u.lessons) : [];
       const done = all.filter(l => trailState.done[l.id]).length, streak = trailStreak();
-      trailStat = done + ' de ' + all.length + ' lições' + (streak ? ' · sequência de ' + streak + (streak === 1 ? ' dia' : ' dias') : '');
+      trailStat = (tr ? tr.subject.replace(/^Direito /, '') + ' · ' : '') + done + ' de ' + all.length + ' lições' + (streak ? ' · sequência de ' + streak + (streak === 1 ? ' dia' : ' dias') : '');
     }
     const due = Object.values(srs).filter(r => r && r.s === 1 && r.d <= t).length;
     const liveGame = G && G.log.length && !G.over, liveCards = F && !F.lesson && !F.done && F.cur;
