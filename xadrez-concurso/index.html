@@ -574,6 +574,29 @@ body.cards .top p { display: none; }
 .fresh-list input { margin-top: 4px; accent-color: var(--accent); }
 .fresh-list b { overflow-wrap: anywhere; }
 .fresh-list small { grid-column: 2; color: var(--muted); font-size: 12px; }
+/* ---- Trilha: lições em sequência por matéria, num caminho que serpenteia pela biblioteca ---- */
+.trail { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 16px; }
+.trail-top { background: var(--surface); color: var(--ink); border: 3px solid var(--frame); border-radius: 6px; box-shadow: 5px 5px 0 var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.trail-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-weight: 700; font-size: 13px; }
+.trail-stats b { font-family: var(--f-display); font-weight: 400; font-size: 17px; }
+.trail-stats .meter { flex: 1; min-width: 110px; height: 12px; border: 2px solid var(--frame); border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+.trail-stats .meter i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s ease-out; }
+.unit-head { background: var(--dark); color: var(--on-bg); border: 3px solid var(--on-bg); border-radius: 6px; padding: 10px 14px; box-shadow: 4px 4px 0 var(--accent); display: flex; flex-direction: column; gap: 4px; }
+.unit-head small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.unit-head b { font-family: var(--f-display); font-weight: 400; font-size: 17px; line-height: 1.25; }
+.unit-head span { font-size: 12px; color: var(--on-bg-muted); }
+.path { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 0 14px; }
+.step { position: relative; transform: translateX(var(--x, 0)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.node { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--frame); background: var(--field); color: var(--ink); font-family: var(--f-display); font-size: 21px; box-shadow: 0 6px 0 var(--frame); display: grid; place-items: center; cursor: pointer; }
+.node:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--frame); }
+.node.done { background: var(--ok); color: #fff; }
+.node.gold { background: var(--gold); color: var(--on-gold); }
+.node.now { background: var(--accent); color: #fff; }
+.node.rev { background: var(--dark); color: var(--gold); border-color: var(--gold); box-shadow: 0 6px 0 var(--gold); font-size: 26px; }
+.node:disabled { background: var(--surface-2); color: var(--muted); border-color: var(--line); box-shadow: 0 6px 0 var(--line); cursor: default; }
+.step .lbl { font-size: 11.5px; font-weight: 700; color: #f5f2ff; background: rgba(10, 7, 24, .74); padding: 3px 9px; border-radius: 10px; text-align: center; max-width: 170px; line-height: 1.25; }
+.step .tip { position: absolute; top: -26px; background: var(--surface); color: var(--ink); border: 2px solid var(--frame); border-radius: 8px; padding: 1px 10px; font-family: var(--f-display); font-size: 12.5px; white-space: nowrap; box-shadow: 2px 2px 0 var(--frame); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .step .tip { animation: bob 1.6s ease-in-out infinite; } }
 </style>
 
 <div class="hero" id="hero" aria-hidden="true"><img id="hero-img" alt=""><video id="hero-vid" muted loop playsinline preload="none" hidden></video></div>
@@ -593,6 +616,21 @@ body.cards .top p { display: none; }
   </header>
 
   <div class="main">
+    <section class="trail" id="trail" aria-label="Trilha" hidden>
+      <div class="trail-top">
+        <label class="field" for="trail-subject">Trilha
+          <select id="trail-subject"></select>
+        </label>
+        <div class="trail-stats">
+          <span>Sequência: <b id="tr-streak">0</b></span>
+          <span>Hoje: <b id="tr-today">0</b> de <span id="tr-goal">20</span> XP</span>
+          <div class="meter" aria-hidden="true"><i id="tr-meter"></i></div>
+          <span>Total: <b id="tr-xp">0</b> XP</span>
+        </div>
+        <p class="note" id="trail-note"></p>
+      </div>
+      <div id="trail-map"></div>
+    </section>
     <section class="deck" id="deck" aria-label="Flashcards" hidden>
       <div class="buddy" id="buddy">
         <div class="portrait" id="buddy-portrait" aria-hidden="true"></div>
@@ -1228,7 +1266,7 @@ if (typeof document !== 'undefined') (function () {
         f.note ? h('p', null, h('b', null, 'Sua observação: '), f.note) : null,
         h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => unflag(id) }, 'Está certa: voltar aos sorteios')))));
   }
-  const sessId = () => (app === 'cards' && F ? F.id : G.id);
+  const sessId = () => (app !== 'chess' && F ? F.id : G.id);
   let jurOv = store.get('xq.jur', {}) || {};
   try { localStorage.removeItem('xq.lists'); localStorage.removeItem('xq.jurisSeeded'); } catch (e) { /* sem armazenamento */ }
   function rebuildLists() {
@@ -1532,7 +1570,7 @@ if (typeof document !== 'undefined') (function () {
     el.className = cls; el.textContent = text;
     const na = pool('atk').length, nd = pool('def').length, qs = n => n + (n === 1 ? ' questão' : ' questões');
     if (bank === 'loading') { $('pool-note').textContent = 'Carregando o banco de questões…'; return; }
-    if (app !== 'cards') $('chip-subject').textContent = (G.label || G.subject || 'Todas as matérias') + (G.short ? ' · partida curta' : '');
+    if (app === 'chess') $('chip-subject').textContent = (G.label || G.subject || 'Todas as matérias') + (G.short ? ' · partida curta' : '');
     const mine = errors.filter(e => e.g === G.id).length, be = $('btn-errs');
     be.hidden = !(G.over && mine); be.textContent = 'Ver os ' + mine + (mine === 1 ? ' erro' : ' erros') + ' desta partida';
     if (mine === 1) be.textContent = 'Ver o erro desta partida';
@@ -2026,7 +2064,7 @@ if (typeof document !== 'undefined') (function () {
     const period = prefs.tema === 'escuro' ? 'night' : prefs.tema === 'claro' ? (clock === 'night' ? 'day' : clock) : clock;
     const night = period === 'night', rain = prefs.tema === 'chuva' || (prefs.tema === 'auto' && raining && isAfternoon());
     if (night) document.documentElement.dataset.scheme = 'noite'; else delete document.documentElement.dataset.scheme;
-    const desk = app === 'cards', rainVideo = desk ? DESK_RAIN_VIDEO : RAIN_VIDEO;
+    const desk = app !== 'chess', rainVideo = desk ? DESK_RAIN_VIDEO : RAIN_VIDEO;
     const hero = $('hero'), src = desk ? (rain ? DESK_RAIN : DESK[period]) : rain ? SCENES.rain : SCENES[period];
     hero.classList.toggle('night', night || rain); hero.classList.toggle('rain', rain); hero.classList.toggle('desk', desk);
     if ($('hero-img').getAttribute('src') !== src) $('hero-img').src = src;
@@ -2046,7 +2084,7 @@ if (typeof document !== 'undefined') (function () {
   function applyScenic() {
     const on = !!prefs.cenario;
     document.body.classList.toggle('scenic', on); $('hero').classList.toggle('full', on);
-    $('hero').classList.toggle('full', on || app === 'cards');   // nos flashcards a biblioteca é sempre o fundo da página
+    $('hero').classList.toggle('full', on || app !== 'chess');   // nos flashcards a biblioteca é sempre o fundo da página
     $('btn-menu').textContent = on ? 'Mostrar menu' : 'Ocultar menu'; $('btn-menu').setAttribute('aria-pressed', on);
   }
   $('btn-menu').addEventListener('click', () => { prefs.cenario = !prefs.cenario; store.set('xq.prefs', prefs); applyScenic(); });
@@ -2084,9 +2122,11 @@ if (typeof document !== 'undefined') (function () {
   }
   function setApp(a) {
     app = a; prefs.app = a; store.set('xq.prefs', prefs);
-    document.body.classList.toggle('cards', a === 'cards'); $('deck').hidden = a !== 'cards';
-    $('btn-new').textContent = a === 'cards' ? 'Nova sessão' : 'Nova partida';
-    if (a === 'cards') { clearTimeout(aiTimer); closeCut(); }
+    const study = a !== 'chess', lesson = a === 'trail' && !!F && !!F.lesson;
+    document.body.classList.toggle('cards', study);
+    $('deck').hidden = !(a === 'cards' || lesson); $('trail').hidden = !(a === 'trail' && !lesson);
+    $('btn-new').textContent = a === 'cards' ? 'Nova sessão' : a === 'trail' ? 'Mudar o modo' : 'Nova partida';
+    if (study) { clearTimeout(aiTimer); closeCut(); }
     applyScenic(); applyScheme();
   }
   // Cartões da seleção (matéria e tipo de lista), sem repetir o mesmo enunciado vindo de duas listas.
@@ -2113,15 +2153,23 @@ if (typeof document !== 'undefined') (function () {
     for (let i = 0; i < cands.length; i++) { x -= weights[i]; if (x <= 0) { got = cands[i]; break; } }
     return Object.assign({}, got, { review });
   }
+  // Depois de um veredito longo, o cartão seguinte começa no topo da tela.
+  function topCard() { const r = $('deck').getBoundingClientRect(); if (r.top < 0) window.scrollTo(0, Math.max(0, window.scrollY + r.top - 8)); }
   function deckChrome() {
     const on = !!F && !F.done && !!F.cur;
     $('deck-bar').hidden = !on;
-    if (F) {
+    $('deck-end').textContent = F && F.lesson ? 'Sair da lição' : 'Encerrar sessão';
+    if (F && F.lesson) {
+      const L = F.lesson;
+      $('deck-count').textContent = L.title + ' · ' + L.cleared + ' de ' + L.total;
+      $('deck-meter-wrap').hidden = false; $('deck-meter').style.width = Math.round(100 * L.cleared / L.total) + '%';
+      $('chip-subject').textContent = L.subject + ' · trilha';
+    } else if (F) {
       $('deck-count').textContent = 'Cartão ' + Math.min(F.n + (F.phase === 'v' ? 0 : 1), F.goal || Infinity) + (F.goal ? ' de ' + F.goal : '') + ' · ' + F.ok + (F.ok === 1 ? ' acerto' : ' acertos');
       $('deck-meter-wrap').hidden = !F.goal; $('deck-meter').style.width = F.goal ? Math.round(100 * F.n / F.goal) + '%' : '0';
       $('chip-subject').textContent = (F.label || F.subject || 'Todas as matérias') + ' · flashcards';
     }
-    $('deck-keys').textContent = on ? (F.phase === 'q' ? 'Teclado: ' + (F.cur.y ? 'S sim · N não' : 'C certo · E errado') + ' · ? não sei' : F.last && F.last.ok ? 'Teclado: F fácil · D difícil' : 'Teclado: Enter continua') : '';
+    $('deck-keys').textContent = on ? (F.phase === 'q' ? 'Teclado: ' + (F.cur.y ? 'S sim · N não' : 'C certo · E errado') + ' · ? não sei' : F.last && F.last.ok && !F.last.rep ? 'Teclado: F fácil · D difícil' : 'Teclado: Enter continua') : '';
   }
   function cardHead(label, right) {
     return h('div', { class: 'duelhead' }, h('div', { class: 'duel atk' }, h('span', { class: 'side' }, label), h('span', { class: 'vs' }, right)));
@@ -2135,23 +2183,23 @@ if (typeof document !== 'undefined') (function () {
   function renderCard() {
     const q = F.cur, box = $('fcard'); box.textContent = '';
     const YES = q.y ? 'Sim' : 'Certo', NO = q.y ? 'Não' : 'Errado';
-    const head = cardHead(q.review ? 'REVISÃO' : 'FLASHCARD', F.goal ? (F.phase === 'v' ? F.n : F.n + 1) + ' de ' + F.goal : 'Sessão livre · ' + (F.phase === 'v' ? F.n : F.n + 1) + 'º cartão');
+    const head = F.lesson ? cardHead(q.rep ? 'DE NOVO' : q.review ? 'REVISÃO' : 'LIÇÃO', F.lesson.unitName) : cardHead(q.review ? 'REVISÃO' : 'FLASHCARD', F.goal ? (F.phase === 'v' ? F.n : F.n + 1) + ' de ' + F.goal : 'Sessão livre · ' + (F.phase === 'v' ? F.n : F.n + 1) + 'º cartão');
     const text = h('p', { class: 'text' }, q.q);
     if (F.phase === 'q') {
-      box.append(head, h('p', { class: 'cmd' }, (q.review ? 'Este cartão está na sua fila de fixação. ' : '') + (q.y ? 'Responda sim ou não.' : 'Julgue o item a seguir.')), text,
+      box.append(head, h('p', { class: 'cmd' }, (q.rep ? 'Você errou este cartão há pouco: ele volta até você acertar. ' : q.review ? 'Este cartão está na sua fila de fixação. ' : '') + (q.y ? 'Responda sim ou não.' : 'Julgue o item a seguir.')), text,
         h('div', { class: 'answers' },
           h('button', { type: 'button', class: 'ans c', onclick: () => answerCard(true) }, h('span', { class: 'bubble', 'aria-hidden': 'true' }, YES[0]), YES),
           h('button', { type: 'button', class: 'ans e', onclick: () => answerCard(false) }, h('span', { class: 'bubble', 'aria-hidden': 'true' }, NO[0]), NO),
           h('button', { type: 'button', class: 'ans u', onclick: () => answerCard(null) }, 'Não sei')));
     } else {
-      const L = F.last, last = F.goal && F.n >= F.goal, go = last ? 'Ver o resumo' : 'Próximo cartão';
+      const L = F.last, last = F.goal && F.n >= F.goal, go = F.lesson ? 'Continuar' : last ? 'Ver o resumo' : 'Próximo cartão';
       box.append(head, text,
         h('div', { class: 'verdict ' + (L.ok ? 'ok' : 'bad') },
           h('span', { class: 'impact ' + (L.ok ? 'ok' : 'bad') + (L.unknown ? ' long' : '') }, L.ok ? 'ACERTOU!' : L.unknown ? 'NÃO SABIA' : 'ERROU!'),
           h('p', null, 'Gabarito: ', h('b', null, q.g ? YES : NO), '. Você marcou ' + (L.unknown ? 'Não sei' : L.given ? YES : NO) + '.'),
           h('p', null, q.c || 'Este cartão não tem justificativa no material.'),
-          h('p', { class: 'hist' }, histLine(L.before, L.ok, L.unknown))),
-        L.ok ? h('div', { class: 'rate' },
+          h('p', { class: 'hist' }, L.rep ? 'Repetição dentro da lição: não altera a sua fila de fixação.' : histLine(L.before, L.ok, L.unknown))),
+        L.ok && !L.rep ? h('div', { class: 'rate' },
           h('button', { type: 'button', class: 'btn easy', onclick: () => rateCard('easy') }, 'Fácil', h('small', null, L.before && L.before.s === 1 ? 'Eu sabia: conta para a fixação' : 'Eu sabia: só volta em um mês')),
           h('button', { type: 'button', class: 'btn hard', onclick: () => rateCard('hard') }, 'Difícil', h('small', null, 'Chutei ou hesitei: volta amanhã')), flagBox(q, 'flashcards'))
           : h('div', { class: 'go' }, h('button', { type: 'button', class: 'btn primary', onclick: nextCard }, go), flagBox(q, 'flashcards')));
@@ -2162,6 +2210,14 @@ if (typeof document !== 'undefined') (function () {
   function answerCard(given) {
     const q = F && F.cur; if (!q || F.phase !== 'q' || F.done) return;
     const unknown = given === null, ok = !unknown && given === q.g, before = srs[q.id] ? Object.assign({}, srs[q.id]) : null;
+    if (q.rep) {   // repetição dentro da lição: só serve para concluir a lição, não mexe em histórico nem na fixação
+      if (ok) F.lesson.cleared++; else F.queue.push(Object.assign({}, q));
+      F.phase = 'v'; F.last = { ok, unknown, given, before: null, rep: true };
+      buddySay(ok ? 'right' : unknown ? 'unknown' : 'wrong'); renderCard();
+      const f0 = $('fcard').querySelector('.go .btn'); if (f0) f0.focus({ preventScroll: true });
+      return;
+    }
+    if (F.lesson) { if (ok) { F.lesson.cleared++; F.lesson.first++; } else F.queue.push(Object.assign({}, q, { rep: true, review: false })); }
     history.push(Object.assign({ m: q.m, ok, t: Date.now() - F.t0, p: 'w', k: 'card', g: F.id, ts: Date.now() }, unknown ? { u: 1 } : {}));
     if (history.length > 5000) history = history.slice(-5000);
     store.set('xq.history', history);
@@ -2181,6 +2237,10 @@ if (typeof document !== 'undefined') (function () {
   }
   function nextCard(first) {
     if (!F || F.done) return;
+    if (F.lesson) {
+      const nx = F.queue.shift(); if (!nx) return finishLesson();
+      F.cur = nx; F.t0 = Date.now(); F.phase = 'q'; F.last = null; renderCard(); topCard(); return;
+    }
     if (F.goal && F.n >= F.goal) return endCards();
     const q = pickCard();
     if (!q) {
@@ -2189,7 +2249,7 @@ if (typeof document !== 'undefined') (function () {
     }
     F.used.push(q.id); F.cur = q; F.t0 = Date.now(); F.phase = 'q'; F.last = null;
     if (first !== true && q.review) buddySay('review');
-    renderCard();
+    renderCard(); topCard();
   }
   function endCards(exhausted) {
     if (!F) return;
@@ -2212,7 +2272,7 @@ if (typeof document !== 'undefined') (function () {
         h('button', { type: 'button', class: F.n ? 'btn' : 'btn primary', onclick: openSetup }, 'Mudar as opções'),
         F.bad ? h('button', { type: 'button', class: 'btn', onclick: () => { errView.game = F.id; rvView.fila = false; if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); } showTab('erros'); $('panel-erros').scrollIntoView({ block: 'nearest' }); } }, 'Ver os erros desta sessão') : null)].filter(Boolean));
     $('deck-note').textContent = '';
-    paintBuddy(); deckChrome();
+    paintBuddy(); deckChrome(); topCard();
   }
   function startCards(scope) {
     const sc = scope && scope.decks ? scope : null;
@@ -2222,15 +2282,130 @@ if (typeof document !== 'undefined') (function () {
     raining = Math.random() < RAIN_CHANCE; applyScheme();
     closeVeil(); paintBuddy(); buddySay('start'); nextCard(true); renderLog(); if (!$('panel-desempenho').hidden) renderPerf();
   }
-  $('deck-end').addEventListener('click', () => endCards());
+  $('deck-end').addEventListener('click', () => { if (F && F.lesson) openTrail(); else endCards(); });
+
+  /* ---- Trilha ----
+     Cada matéria com trilha tem unidades (assuntos, em ordem didática) e cada unidade tem lições de poucos cartões:
+     primeiro os flashcards, depois a jurisprudência. A lição só termina quando todos os cartões forem acertados
+     (o que você erra volta ao fim); só a primeira tentativa conta para o histórico e para a fixação. */
+  const LESSON_SIZE = 8, DAILY_XP = 20;
+  let trails = [], trailCol = null;
+  let trailState = store.get('xq.trail', null);
+  if (!trailState || typeof trailState !== 'object') trailState = {};
+  trailState.done = trailState.done || {}; trailState.days = trailState.days || {}; trailState.xp = trailState.xp || 0;
+  function saveTrail() { store.set('xq.trail', trailState); if (trailCol) trailCol.doc('estado').set(trailState).catch(() => {}); }
+  function mergeTrail(v) {
+    if (!v || typeof v !== 'object') return;
+    for (const k in (v.done || {})) if (!trailState.done[k]) trailState.done[k] = v.done[k];
+    for (const k in (v.days || {})) trailState.days[k] = Math.max(trailState.days[k] || 0, v.days[k] || 0);
+    trailState.xp = Math.max(trailState.xp || 0, v.xp || 0);
+  }
+  function trailStreak() { const t = today(); let d = trailState.days[t] ? t : t - 1, n = 0; while (trailState.days[d]) { n++; d--; } return n; }
+  function buildTrail(subject) {
+    const def = trails.find(t => t.subject === subject); if (!def) return null;
+    const seen = new Set(), by = new Map(def.units.map(u => [u.id, { fc: [], ju: [] }])), loose = { fc: [], ju: [] };
+    for (const l of lists) for (const q0 of l.items) {
+      if (!subjectsOf(q0.m).includes(subject)) continue;
+      const id = qkey(q0); if (seen.has(id) || flags[id]) continue;
+      seen.add(id); const slot = by.get(q0.t) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
+    }
+    const units = [];
+    const add = (u, slot) => {
+      // Flashcards primeiro, jurisprudência depois, em lições de tamanho fixo; a sobra pequena entra na lição anterior.
+      const arr = slot.fc.concat(slot.ju), chunks = [];
+      for (let i = 0; i < arr.length; i += LESSON_SIZE) chunks.push(arr.slice(i, i + LESSON_SIZE));
+      if (chunks.length > 1 && chunks[chunks.length - 1].length < 4) chunks[chunks.length - 2].push(...chunks.pop());
+      const lessons = chunks.map((cards, i) => ({ id: subject + '|' + u.id + '|' + i, kind: cards.every(q => q.j) ? 'ju' : 'fc', cards, title: 'Lição ' + (i + 1) }));
+      if (lessons.length) units.push({ id: u.id, name: u.name, lessons });
+    };
+    for (const u of def.units) add(u, by.get(u.id));
+    add({ id: '_novos', name: 'Cartões novos, ainda sem assunto' }, loose);
+    return { subject, units };
+  }
+  const OFFS = [0, 46, 78, 46, 0, -46, -78, -46];
+  function renderTrail() {
+    const sel = $('trail-subject'), cur = sel.value || prefs.trail || '';
+    sel.textContent = ''; for (const t of trails) sel.append(h('option', { value: t.subject }, t.subject));
+    if (trails.some(t => t.subject === cur)) sel.value = cur;
+    const t0 = today(), todayXp = trailState.days[t0] || 0, streak = trailStreak();
+    $('tr-streak').textContent = streak + (streak === 1 ? ' dia' : ' dias'); $('tr-today').textContent = todayXp; $('tr-goal').textContent = DAILY_XP;
+    $('tr-meter').style.width = Math.min(100, Math.round(100 * todayXp / DAILY_XP)) + '%'; $('tr-xp').textContent = (trailState.xp || 0).toLocaleString('pt-BR');
+    $('chip-subject').textContent = (sel.value || 'Trilha') + ' · trilha';
+    const map = $('trail-map'); map.textContent = '';
+    if (bank === 'loading') { $('trail-note').textContent = 'Carregando o banco de questões…'; return; }
+    const tr = buildTrail(sel.value);
+    if (!tr) { $('trail-note').textContent = 'Ainda não há trilha montada. Use os modos Flashcards ou Xadrez.'; return; }
+    const all = tr.units.flatMap(u => u.lessons), nDone = all.filter(l => trailState.done[l.id]).length;
+    $('trail-note').textContent = nDone + ' de ' + all.length + ' lições concluídas · ' + tr.units.length + ' unidades. A primeira lição de cada unidade está sempre aberta; as seguintes abrem em sequência.';
+    const nowId = (all.find((l, i) => !trailState.done[l.id]) || {}).id; let step = 0, nowEl = null;
+    tr.units.forEach((u, ui) => {
+      const done = u.lessons.filter(l => trailState.done[l.id]).length, cards = u.lessons.reduce((a, l) => a + l.cards.length, 0);
+      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1)), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões')));
+      const path = h('div', { class: 'path' });
+      u.lessons.forEach((les, i) => {
+        const isDone = !!trailState.done[les.id], open = i === 0 || !!trailState.done[u.lessons[i - 1].id], now = les.id === nowId;
+        const gold = isDone && les.cards.every(q => srs[q.id] && srs[q.id].s === 2);
+        const btn = h('button', { type: 'button', class: 'node' + (gold ? ' gold' : isDone ? ' done' : now ? ' now' : ''), disabled: open || isDone ? null : '',
+          'aria-label': u.name + ', ' + les.title + (les.kind === 'ju' ? ', jurisprudência' : '') + (isDone ? ', concluída' : open ? ', aberta' : ', bloqueada'), onclick: () => startLesson(les, u, tr.subject) }, gold ? '★' : isDone ? '✓' : String(i + 1));
+        const el = h('div', { class: 'step', style: '--x:' + OFFS[step % OFFS.length] + 'px' }, now ? h('span', { class: 'tip' }, 'Começar') : null, btn,
+          h('span', { class: 'lbl' }, les.title + (les.kind === 'ju' ? ' · jurisprudência' : '') + ' · ' + les.cards.length + ' cartões'));
+        if (now) nowEl = el; path.append(el); step++;
+      });
+      const due = u.lessons.flatMap(l => l.cards).filter(q => { const r = srs[q.id]; return r && r.s === 1 && r.d <= t0; });
+      if (due.length) {
+        const les = { id: 'rev|' + tr.subject + '|' + u.id + '|' + t0, review: true, kind: 'rev', title: 'Revisão', cards: due.slice(0, 10) };
+        path.append(h('div', { class: 'step', style: '--x:' + OFFS[step % OFFS.length] + 'px' }, h('button', { type: 'button', class: 'node rev', 'aria-label': 'Revisão da unidade ' + u.name, onclick: () => startLesson(les, u, tr.subject) }, '↻'),
+          h('span', { class: 'lbl' }, 'Revisão · ' + les.cards.length + (les.cards.length === 1 ? ' cartão vencido' : ' cartões vencidos'))));
+        step++;
+      }
+      map.append(path);
+    });
+    return nowEl;
+  }
+  function openTrail(scroll) {
+    if (F && F.lesson) F = null;
+    setupOpen = false; closeVeil(); setApp('trail');
+    const nowEl = renderTrail();
+    if (scroll !== false && nowEl && nowEl.scrollIntoView) nowEl.scrollIntoView({ block: 'center' });
+  }
+  $('trail-subject').addEventListener('change', ev => { prefs.trail = ev.target.value; store.set('xq.prefs', prefs); renderTrail(); });
+  function startLesson(les, unit, subject) {
+    F = { id: 'f' + Date.now().toString(36), subject, decks: null, label: '', src: 'both', goal: 0, n: 0, ok: 0, bad: 0, queued: 0, streak: 0, used: [],
+      buddyId: CAST.some(c => c.id === prefs.buddy) ? prefs.buddy : pick(CAST).id, cur: null, phase: 'q', last: null, done: false, line: '',
+      lesson: { id: les.id, review: !!les.review, subject, unit: unit.id, unitName: unit.name, title: les.review ? 'Revisão' : les.title + (les.kind === 'ju' ? ' · jurisprudência' : ''), total: les.cards.length, cleared: 0, first: 0 },
+      queue: les.cards.map(q => Object.assign({}, q, { review: !!les.review })) };
+    setApp('trail'); raining = Math.random() < RAIN_CHANCE; applyScheme();
+    closeVeil(); paintBuddy(); buddySay('start'); nextCard(true); renderLog();
+    window.scrollTo(0, 0);
+  }
+  function finishLesson() {
+    const L = F.lesson, xp = L.first + 5, t = today();
+    F.done = true; F.cur = null;
+    if (!L.review) trailState.done[L.id] = { ts: Date.now(), ok: L.first, n: L.total };
+    trailState.xp = (trailState.xp || 0) + xp; trailState.days[t] = (trailState.days[t] || 0) + xp; saveTrail();
+    const rate = L.first / L.total; buddySay(rate >= .7 ? 'endGood' : rate >= .5 ? 'endMid' : 'endBad');
+    const tr = buildTrail(L.subject), all = tr ? tr.units.flatMap(u => u.lessons.map(l => [l, u])) : [];
+    const at = all.findIndex(([l]) => l.id === L.id), next = L.review ? null : (at >= 0 && all[at + 1]) || null, streak = trailStreak(), todayXp = trailState.days[t];
+    const box = $('fcard'); box.textContent = '';
+    box.append(...[cardHead(L.review ? 'REVISADO!' : 'CONCLUÍDA!', '+' + xp + ' XP'),
+      h('p', { class: 'stake' }, L.unitName + ' · ' + L.title),
+      h('div', { class: 'score' }, h('div', null, h('b', null, L.first + '/' + L.total), h('span', null, 'acertos de primeira')), h('div', null, h('b', null, String(streak)), h('span', null, streak === 1 ? 'dia de sequência' : 'dias de sequência')), h('div', null, h('b', null, todayXp + '/' + DAILY_XP), h('span', null, 'XP de hoje'))),
+      h('p', { class: 'note sum-note' }, F.queued ? F.queued + (F.queued === 1 ? ' cartão entrou na fila de fixação e volta amanhã, na revisão da unidade.' : ' cartões entraram na fila de fixação e voltam amanhã, na revisão da unidade.') : 'Nenhum cartão entrou na fila de fixação nesta lição.'),
+      todayXp >= DAILY_XP && todayXp - xp < DAILY_XP ? h('p', { class: 'note sum-note' }, h('b', null, 'Meta do dia batida.')) : null,
+      h('div', { class: 'row' },
+        next ? h('button', { type: 'button', class: 'btn primary', onclick: () => startLesson(next[0], next[1], L.subject) }, 'Próxima lição') : null,
+        h('button', { type: 'button', class: next ? 'btn' : 'btn primary', onclick: () => openTrail() }, 'Voltar à trilha'),
+        F.bad ? h('button', { type: 'button', class: 'btn', onclick: () => { errView.game = F.id; rvView.fila = false; if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); } showTab('erros'); $('panel-erros').scrollIntoView({ block: 'nearest' }); } }, 'Ver os erros desta lição') : null)].filter(Boolean));
+    $('deck-note').textContent = ''; paintBuddy(); deckChrome(); renderLog(); topCard();
+  }
   document.addEventListener('keydown', e => {
-    if (app !== 'cards' || !F || F.done || !F.cur || !$('veil').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (app === 'chess' || !F || F.done || !F.cur || !$('veil').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     const k = e.key.toLowerCase();
     if (F.phase === 'q') {
       const yes = F.cur.y ? 's' : 'c', no = F.cur.y ? 'n' : 'e';
       if (k === yes) { e.preventDefault(); answerCard(true); } else if (k === no) { e.preventDefault(); answerCard(false); } else if (k === '?') { e.preventDefault(); answerCard(null); }
-    } else if (F.last && F.last.ok) { if (k === 'f') { e.preventDefault(); rateCard('easy'); } else if (k === 'd') { e.preventDefault(); rateCard('hard'); } }
+    } else if (F.last && F.last.ok && !F.last.rep) { if (k === 'f') { e.preventDefault(); rateCard('easy'); } else if (k === 'd') { e.preventDefault(); rateCard('hard'); } }
     else if (k === 'enter' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); nextCard(); }
   });
 
@@ -2282,7 +2457,9 @@ if (typeof document !== 'undefined') (function () {
   function setupNote() {
     const sel = $('set-subject'), note = $('set-note'); if (!sel || !note) return;
     const cards = $('set-app').value === 'cards';
-    for (const el of $('item').querySelectorAll('[data-for]')) el.hidden = el.dataset.for !== (cards ? 'cards' : 'chess');
+    const mode = $('set-app').value;
+    for (const el of $('item').querySelectorAll('[data-for]')) el.hidden = !el.dataset.for.split(' ').includes(mode);
+    if (mode === 'trail') { note.textContent = bank === 'loading' ? 'Carregando o banco de questões…' : trails.length ? 'Trilha disponível: ' + trails.map(t => t.subject).join(', ') + '. Lições de ' + LESSON_SIZE + ' cartões, em sequência; o que você erra volta até acertar. As outras matérias chegam em seguida.' : 'Ainda não há trilha montada.'; return; }
     if (cards) {
       const pool = cardPoolFor(sel.value, $('set-src').value), t = today(), nf = v => v.toLocaleString('pt-BR');
       const due = pool.filter(q => { const r = srs[q.id]; return r && r.s === 1 && r.d <= t; }).length, pri = pool.filter(q => q.p && !srs[q.id]).length;
@@ -2304,8 +2481,8 @@ if (typeof document !== 'undefined') (function () {
     openVeil(
       h('p', { class: 'stake', id: 'item-stake' }, 'Como vamos estudar?'),
       recentLists().length ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn fresh', onclick: openNewStuff }, 'New Stuff'), h('span', { class: 'note' }, 'Só o que entrou nos últimos ' + NEW_DAYS + ' dias')) : null,
-      h('label', { class: 'field', for: 'set-app' }, 'Modo', h('select', { id: 'set-app', onchange: fillSubjects }, opt('chess', 'Xadrez: uma questão a cada captura', prefs.app), opt('cards', 'Flashcards: revisão direta dos cartões', prefs.app))),
-      h('label', { class: 'field', for: 'set-subject' }, 'Matéria', h('select', { id: 'set-subject', onchange: setupNote })),
+      h('label', { class: 'field', for: 'set-app' }, 'Modo', h('select', { id: 'set-app', onchange: fillSubjects }, opt('trail', 'Trilha: lições em sequência, passo a passo', prefs.app), opt('cards', 'Flashcards: revisão direta dos cartões', prefs.app), opt('chess', 'Xadrez: uma questão a cada captura', prefs.app))),
+      h('label', { class: 'field', 'data-for': 'chess cards', for: 'set-subject' }, 'Matéria', h('select', { id: 'set-subject', onchange: setupNote })),
       h('label', { class: 'field', 'data-for': 'cards', for: 'set-src' }, 'Cartões', h('select', { id: 'set-src', onchange: setupNote }, opt('atk', 'Flashcards (listas de ataque)', prefs.cardsSrc), opt('def', 'Jurisprudência e súmulas (listas de defesa)', prefs.cardsSrc), opt('both', 'Tudo junto', prefs.cardsSrc))),
       h('p', { class: 'note', id: 'set-note' }),
       h('label', { class: 'field', 'data-for': 'cards', for: 'set-goal' }, 'Tamanho da sessão', h('select', { id: 'set-goal' }, opt(10, '10 cartões', prefs.cardsGoal), opt(20, '20 cartões', prefs.cardsGoal), opt(40, '40 cartões', prefs.cardsGoal), opt(0, 'Livre: até eu encerrar', prefs.cardsGoal))),
@@ -2316,6 +2493,7 @@ if (typeof document !== 'undefined') (function () {
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'btn primary', onclick: () => {
           const cards = $('set-app').value === 'cards';
+          if ($('set-app').value === 'trail') { openTrail(); return; }
           prefs.subject = $('set-subject').value;
           if (cards) { prefs.cardsSrc = $('set-src').value; prefs.cardsGoal = +$('set-goal').value; prefs.buddy = $('set-buddy').value; }
           else { prefs.length = $('set-length').value; prefs.mode = $('set-mode').value; prefs.level = +$('set-level').value; }
@@ -2462,6 +2640,8 @@ if (typeof document !== 'undefined') (function () {
       const uid = await user.id(); if (!uid) return;
       cloudCol = db.doc('data/users/' + uid + '/caderno').collection('erros');
       srsCol = db.doc('data/users/' + uid + '/caderno').collection('srs'); loadSrsCloud();
+      trailCol = db.doc('data/users/' + uid + '/caderno').collection('trilha');
+      trailCol.get().then(snap => { for (const d of snap.docs) if (d.id === 'estado') mergeTrail(d.data()); saveTrail(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); }).catch(() => {});
       flagCol = db.doc('data/users/' + uid + '/caderno').collection('sinalizadas');
       flagCol.get().then(snap => {
         const remote = new Set();
@@ -2520,15 +2700,16 @@ if (typeof document !== 'undefined') (function () {
   $('btn-restore').addEventListener('click', () => { off = []; jurOv = {}; store.set('xq.off', off); store.set('xq.jur', jurOv); rebuildLists(); renderLists(); renderStatus(); });
   rebuildLists();
   fetch('questoes.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { builtin = Array.isArray(d.lists) ? d.lists : []; bank = 'ok'; })
+    .then(d => { builtin = Array.isArray(d.lists) ? d.lists : []; trails = Array.isArray(d.trails) ? d.trails : []; bank = 'ok'; })
     .catch(() => { bank = 'fail'; })
-    .then(() => { rebuildLists(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } });
+    .then(() => { rebuildLists(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'trail' && !(F && F.lesson)) renderTrail(); });
   function start(data) {
     if (data && data.G && data.G.st) {
       G = data.G; G.thinking = false; G.sel = -1; G.defTries = 0; G.defSubj = []; G.capTries = {}; closeVeil(); paintRival(false); clearHype(); if (G.mode === 'ai' && G.hyped) showScene(Number(G.hyped));
       if (!G.over && G.mode === 'ai' && G.st.turn === 'b') afterTurn(legalMoves(G.st), inCheck(G.st)); else renderAll();
       if (data.app === 'cards' && data.F && data.F.id) { F = data.F; setApp('cards'); paintBuddy(); if (F.done || !F.cur) renderSummary(); else renderCard(); renderLog(); }
-    } else { newGame(true); if (prefs.app === 'cards') { setApp('cards'); renderIdle(); } openSetup(); }
+      else if (data.app === 'trail') { if (data.F && data.F.lesson && !data.F.done && data.F.cur) { F = data.F; setApp('trail'); paintBuddy(); renderCard(); renderLog(); } else openTrail(false); }
+    } else { newGame(true); if (prefs.app === 'trail') openTrail(false); else { if (prefs.app === 'cards') { setApp('cards'); renderIdle(); } openSetup(); } }
     renderErrs(); renderFila(); initCloud();
   }
   const hot = window.claude && window.claude.hot;
