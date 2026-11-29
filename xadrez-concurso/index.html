@@ -2340,7 +2340,7 @@ if (typeof document !== 'undefined') (function () {
     for (const l of lists) for (const q0 of l.items) {
       if (!subjectsOf(q0.m).includes(subject)) continue;
       const id = qkey(q0); if (seen.has(id) || flags[id]) continue;
-      seen.add(id); const slot = by.get(q0.t) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
+      seen.add(id); const slot = by.get(q0.t && typeof q0.t === 'object' ? q0.t[subject] : q0.t) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
     }
     const units = [];
     const add = (u, slot) => {
