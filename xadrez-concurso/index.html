@@ -2316,7 +2316,7 @@ if (typeof document !== 'undefined') (function () {
       for (let i = 0; i < arr.length; i += LESSON_SIZE) chunks.push(arr.slice(i, i + LESSON_SIZE));
       if (chunks.length > 1 && chunks[chunks.length - 1].length < 4) chunks[chunks.length - 2].push(...chunks.pop());
       const lessons = chunks.map((cards, i) => ({ id: subject + '|' + u.id + '|' + i, kind: cards.every(q => q.j) ? 'ju' : 'fc', cards, title: 'Lição ' + (i + 1) }));
-      if (lessons.length) units.push({ id: u.id, name: u.name, lessons });
+      if (lessons.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', lessons });
     };
     for (const u of def.units) add(u, by.get(u.id));
     add({ id: '_novos', name: 'Cartões novos, ainda sem assunto' }, loose);
@@ -2340,7 +2340,7 @@ if (typeof document !== 'undefined') (function () {
     const nowId = (all.find((l, i) => !trailState.done[l.id]) || {}).id; let step = 0, nowEl = null;
     tr.units.forEach((u, ui) => {
       const done = u.lessons.filter(l => trailState.done[l.id]).length, cards = u.lessons.reduce((a, l) => a + l.cards.length, 0);
-      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1)), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões')));
+      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1) + (u.ref ? ' · ' + u.ref : '')), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões')));
       const path = h('div', { class: 'path' });
       u.lessons.forEach((les, i) => {
         const isDone = !!trailState.done[les.id], open = i === 0 || !!trailState.done[u.lessons[i - 1].id], now = les.id === nowId;
