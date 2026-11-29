@@ -597,6 +597,31 @@ body.cards .top p { display: none; }
 .step .lbl { font-size: 11.5px; font-weight: 700; color: #f5f2ff; background: rgba(10, 7, 24, .74); padding: 3px 9px; border-radius: 10px; text-align: center; max-width: 170px; line-height: 1.25; }
 .step .tip { position: absolute; top: -26px; background: var(--surface); color: var(--ink); border: 2px solid var(--frame); border-radius: 8px; padding: 1px 10px; font-family: var(--f-display); font-size: 12.5px; white-space: nowrap; box-shadow: 2px 2px 0 var(--frame); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .step .tip { animation: bob 1.6s ease-in-out infinite; } }
+/* ---- Tela inicial: três portas (trilha, xadrez, flashcards) sobre a biblioteca ---- */
+body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-fresh { display: none; }
+.home { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 18px; padding-top: 3vh; }
+.home-hi { margin: 0; font-family: var(--f-display); font-size: clamp(22px, 5vw, 30px); line-height: 1.2; color: var(--on-bg); text-shadow: 2px 2px 0 var(--accent), 0 0 14px rgba(0, 0, 0, .85); text-align: center; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 860px) { .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 16px 18px; min-height: 150px; background: var(--surface); color: var(--ink); border: 3px solid var(--frame); border-top: 12px solid var(--frame); border-radius: 8px; box-shadow: 6px 6px 0 var(--gold); cursor: pointer; }
+.home-card.trail { border-top-color: var(--accent); }
+.home-card.chess { border-top-color: var(--sq-dark); }
+.home-card.cards { border-top-color: var(--gold); }
+.home-card b { font-family: var(--f-display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.home-card .d { font-size: 14px; line-height: 1.4; color: var(--muted); font-weight: 500; }
+.home-card .s { margin-top: auto; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--surface-2); padding: 3px 9px; border-radius: 3px; }
+.home-card:hover, .home-card:focus-visible { background: var(--surface-2); }
+.home-card:hover .s, .home-card:focus-visible .s { background: var(--surface); }
+.home-card:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--gold); }
+.home-extra { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; color: var(--on-bg); font-size: 13px; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
+.home-extra .btn { text-shadow: none; box-shadow: 3px 3px 0 var(--frame); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .home { padding-top: 0; gap: 10px; }
+  .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .home-card { min-height: 0; padding: 10px 12px; border-top-width: 8px; }
+  .home-card b { font-size: 18px; }
+  .home-card .d { font-size: 12.5px; }
+}
 </style>
 
 <div class="hero" id="hero" aria-hidden="true"><img id="hero-img" alt=""><video id="hero-vid" muted loop playsinline preload="none" hidden></video></div>
@@ -608,6 +633,7 @@ body.cards .top p { display: none; }
     </div>
     <div class="controls">
       <span class="chip" id="chip-subject">Todas as matérias</span>
+      <button class="btn" id="btn-home" type="button" hidden>Início</button>
       <button class="btn" id="btn-menu" type="button" aria-pressed="false">Ocultar menu</button>
       <button class="btn" id="btn-scheme" type="button">Tema: automático</button>
       <button class="btn fresh" id="btn-fresh" type="button" hidden>New Stuff</button>
@@ -616,6 +642,11 @@ body.cards .top p { display: none; }
   </header>
 
   <div class="main">
+    <section class="home" id="home" aria-label="Início" hidden>
+      <p class="home-hi">O que vamos fazer hoje?</p>
+      <div class="home-grid" id="home-grid"></div>
+      <div class="home-extra" id="home-extra"></div>
+    </section>
     <section class="trail" id="trail" aria-label="Trilha" hidden>
       <div class="trail-top">
         <label class="field" for="trail-subject">Trilha
@@ -1772,7 +1803,7 @@ if (typeof document !== 'undefined') (function () {
     for (let i = 0; i < cands.length; i++) { x -= weights[i]; if (x <= 0) return done(cands[i]); }
     return done(cands[cands.length - 1]);
   }
-  function openVeil(...kids) { const it = $('item'); it.className = 'item'; it.textContent = ''; it.append(...kids); $('veil').hidden = false; placeVeil(); it.scrollTop = 0; const f = it.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+  function openVeil(...kids) { const it = $('item'); it.className = 'item'; it.textContent = ''; it.append(...kids.flat().filter(k => k != null && k !== false)); $('veil').hidden = false; placeVeil(); it.scrollTop = 0; const f = it.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   function closeVeil() { $('veil').hidden = true; $('item').textContent = ''; if (docked) markDuel(null); placeVeil(); }
   // Com uma questão aberta em tela larga (computador, telefone deitado), o quadro vai para o lado do tabuleiro
   // que tiver mais espaço e o tabuleiro fica à vista. Sem espaço (telefone em pé), o quadro fica no centro, com o minitabuleiro.
@@ -2043,7 +2074,8 @@ if (typeof document !== 'undefined') (function () {
   TABS.forEach(t => $('tab-' + t).addEventListener('click', () => showTab(t)));
   $('opt-reforco').checked = !!prefs.reforco;
   $('opt-reforco').addEventListener('change', ev => { prefs.reforco = ev.target.checked; store.set('xq.prefs', prefs); });
-  $('btn-new').addEventListener('click', openSetup);
+  $('btn-new').addEventListener('click', () => openSetup(app === 'cards' ? 'cards' : 'chess'));
+  $('btn-home').addEventListener('click', () => goHome());
   // Tema: 'auto' segue o relógio do aparelho; 'escuro', 'claro' e 'chuva' fixam a escolha.
   // A faixa mostra as janelas da biblioteca, e a vista muda com o horário: manhã (5h–9h), dia (9h–18h) e noite (18h–5h).
   // À noite entra também o esquema escuro. No automático, chove à tarde (12h–18h) em três de cada quatro partidas.
@@ -2121,11 +2153,12 @@ if (typeof document !== 'undefined') (function () {
     $('buddy-name').textContent = c.name; $('buddy-line').textContent = (F && F.line) || '';
   }
   function setApp(a) {
-    app = a; prefs.app = a; store.set('xq.prefs', prefs);
+    app = a; if (a !== 'home') { prefs.app = a; store.set('xq.prefs', prefs); }
     const study = a !== 'chess', lesson = a === 'trail' && !!F && !!F.lesson;
-    document.body.classList.toggle('cards', study);
+    document.body.classList.toggle('cards', study); document.body.classList.toggle('home', a === 'home');
+    $('home').hidden = a !== 'home'; $('btn-home').hidden = a === 'home';
     $('deck').hidden = !(a === 'cards' || lesson); $('trail').hidden = !(a === 'trail' && !lesson);
-    $('btn-new').textContent = a === 'cards' ? 'Nova sessão' : a === 'trail' ? 'Mudar o modo' : 'Nova partida';
+    $('btn-new').hidden = a === 'home' || a === 'trail'; $('btn-new').textContent = a === 'cards' ? 'Nova sessão' : 'Nova partida';
     if (study) { clearTimeout(aiTimer); closeCut(); }
     applyScenic(); applyScheme();
   }
@@ -2399,7 +2432,7 @@ if (typeof document !== 'undefined') (function () {
     $('deck-note').textContent = ''; paintBuddy(); deckChrome(); renderLog(); topCard();
   }
   document.addEventListener('keydown', e => {
-    if (app === 'chess' || !F || F.done || !F.cur || !$('veil').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((app !== 'cards' && app !== 'trail') || !F || F.done || !F.cur || !$('veil').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     const k = e.key.toLowerCase();
     if (F.phase === 'q') {
@@ -2475,13 +2508,45 @@ if (typeof document !== 'undefined') (function () {
       : (ai && !c.def) ? 'Não há jurisprudência desta matéria: na defesa entram as matérias que você menos viu.'
       : 'Entram questões de ' + c.name + ', nas suas capturas e na defesa. Se elas acabarem, entram as matérias que você menos viu.';
   }
-  function openSetup() {
+  /* ---- Tela inicial ---- */
+  function renderHome() {
+    const grid = $('home-grid'), extra = $('home-extra'); grid.textContent = ''; extra.textContent = '';
+    const card = (cls, title, desc, stat, fn) => h('button', { type: 'button', class: 'home-card ' + cls, onclick: fn }, h('b', null, title), h('span', { class: 'd' }, desc), stat ? h('span', { class: 's' }, stat) : null);
+    const t = today(), loading = bank === 'loading';
+    let trailStat = loading ? 'Carregando…' : '';
+    if (!loading && trails.length) {
+      const tr = buildTrail(trails.some(x => x.subject === prefs.trail) ? prefs.trail : trails[0].subject), all = tr ? tr.units.flatMap(u => u.lessons) : [];
+      const done = all.filter(l => trailState.done[l.id]).length, streak = trailStreak();
+      trailStat = done + ' de ' + all.length + ' lições' + (streak ? ' · sequência de ' + streak + (streak === 1 ? ' dia' : ' dias') : '');
+    }
+    const due = Object.values(srs).filter(r => r && r.s === 1 && r.d <= t).length;
+    const liveGame = G && G.log.length && !G.over, liveCards = F && !F.lesson && !F.done && F.cur;
+    grid.append(
+      card('trail', 'Trilha de estudos', 'Lições curtas em sequência, matéria por matéria. O que você erra volta até acertar.', trailStat, () => openTrail()),
+      card('chess', 'StudyChess', 'Xadrez em que cada captura vale uma questão: acerte para ficar com a peça ou para salvar a sua.', liveGame ? 'Partida em andamento' : '', () => openSetup('chess')),
+      card('cards', 'Flashcards', 'Revisão direta dos cartões, por matéria, com a fila de fixação.', liveCards ? 'Sessão em andamento' : due ? due + (due === 1 ? ' cartão na fila para hoje' : ' cartões na fila para hoje') : '', () => openSetup('cards')));
+    const fresh = recentLists();
+    if (fresh.length) extra.append(h('button', { type: 'button', class: 'btn fresh', onclick: openNewStuff }, 'New Stuff'), h('span', null, fresh.length + (fresh.length === 1 ? ' deck adicionado' : ' decks adicionados') + ' nos últimos ' + NEW_DAYS + ' dias'));
+  }
+  function goHome() {
+    setupOpen = false; closeVeil(); if (F && F.lesson) F = null;
+    setApp('home'); renderHome(); window.scrollTo(0, 0);
+  }
+  function resumeChess() {
+    setupOpen = false; closeVeil(); setApp('chess'); G.thinking = false;
+    if (!G.over && G.mode === 'ai' && G.st.turn === 'b') afterTurn(legalMoves(G.st), inCheck(G.st)); else renderAll();
+  }
+  // Opções de cada modo: mode = 'chess' (StudyChess) ou 'cards' (Flashcards). A trilha abre direto no mapa.
+  function openSetup(mode) {
+    mode = mode === 'cards' || mode === 'chess' ? mode : (app === 'cards' ? 'cards' : 'chess');
     setupOpen = true;
     const opt = (v, t, cur) => h('option', { value: v, selected: String(cur) === String(v) ? '' : null }, t);
+    const liveGame = mode === 'chess' && G && G.log.length && !G.over, liveCards = mode === 'cards' && F && !F.lesson && !F.done && F.cur;
     openVeil(
-      h('p', { class: 'stake', id: 'item-stake' }, 'Como vamos estudar?'),
-      recentLists().length ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn fresh', onclick: openNewStuff }, 'New Stuff'), h('span', { class: 'note' }, 'Só o que entrou nos últimos ' + NEW_DAYS + ' dias')) : null,
-      h('label', { class: 'field', for: 'set-app' }, 'Modo', h('select', { id: 'set-app', onchange: fillSubjects }, opt('trail', 'Trilha: lições em sequência, passo a passo', prefs.app), opt('cards', 'Flashcards: revisão direta dos cartões', prefs.app), opt('chess', 'Xadrez: uma questão a cada captura', prefs.app))),
+      h('p', { class: 'stake', id: 'item-stake' }, mode === 'cards' ? 'Flashcards' : 'StudyChess'),
+      liveGame ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: resumeChess }, 'Continuar a partida em andamento')) : null,
+      liveCards ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn', onclick: () => { setupOpen = false; closeVeil(); setApp('cards'); paintBuddy(); renderCard(); renderLog(); } }, 'Continuar a sessão em andamento')) : null,
+      h('select', { id: 'set-app', hidden: '', 'aria-hidden': 'true', tabindex: '-1' }, opt('chess', 'StudyChess', mode), opt('cards', 'Flashcards', mode)),
       h('label', { class: 'field', 'data-for': 'chess cards', for: 'set-subject' }, 'Matéria', h('select', { id: 'set-subject', onchange: setupNote })),
       h('label', { class: 'field', 'data-for': 'cards', for: 'set-src' }, 'Cartões', h('select', { id: 'set-src', onchange: setupNote }, opt('atk', 'Flashcards (listas de ataque)', prefs.cardsSrc), opt('def', 'Jurisprudência e súmulas (listas de defesa)', prefs.cardsSrc), opt('both', 'Tudo junto', prefs.cardsSrc))),
       h('p', { class: 'note', id: 'set-note' }),
@@ -2493,15 +2558,14 @@ if (typeof document !== 'undefined') (function () {
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'btn primary', onclick: () => {
           const cards = $('set-app').value === 'cards';
-          if ($('set-app').value === 'trail') { openTrail(); return; }
           prefs.subject = $('set-subject').value;
           if (cards) { prefs.cardsSrc = $('set-src').value; prefs.cardsGoal = +$('set-goal').value; prefs.buddy = $('set-buddy').value; }
           else { prefs.length = $('set-length').value; prefs.mode = $('set-mode').value; prefs.level = +$('set-level').value; }
           store.set('xq.prefs', prefs); setupOpen = false;
           if (cards) startCards(); else { setApp('chess'); newGame(); }
-        } }, 'Começar'),
+        } }, mode === 'cards' ? 'Começar a sessão' : 'Começar a partida'),
         h('button', { type: 'button', class: 'btn', onclick: () => { setupOpen = false; closeVeil(); } }, 'Cancelar')));
-    fillSubjects(); $('set-app').focus();
+    fillSubjects(); $('set-subject').focus();
   }
 
   /* ---- Fixação (repetição espaçada) ----
@@ -2641,7 +2705,7 @@ if (typeof document !== 'undefined') (function () {
       cloudCol = db.doc('data/users/' + uid + '/caderno').collection('erros');
       srsCol = db.doc('data/users/' + uid + '/caderno').collection('srs'); loadSrsCloud();
       trailCol = db.doc('data/users/' + uid + '/caderno').collection('trilha');
-      trailCol.get().then(snap => { for (const d of snap.docs) if (d.id === 'estado') mergeTrail(d.data()); saveTrail(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); }).catch(() => {});
+      trailCol.get().then(snap => { for (const d of snap.docs) if (d.id === 'estado') mergeTrail(d.data()); saveTrail(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); }).catch(() => {});
       flagCol = db.doc('data/users/' + uid + '/caderno').collection('sinalizadas');
       flagCol.get().then(snap => {
         const remote = new Set();
@@ -2702,14 +2766,15 @@ if (typeof document !== 'undefined') (function () {
   fetch('questoes.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { builtin = Array.isArray(d.lists) ? d.lists : []; trails = Array.isArray(d.trails) ? d.trails : []; bank = 'ok'; })
     .catch(() => { bank = 'fail'; })
-    .then(() => { rebuildLists(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'trail' && !(F && F.lesson)) renderTrail(); });
+    .then(() => { rebuildLists(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); });
   function start(data) {
     if (data && data.G && data.G.st) {
       G = data.G; G.thinking = false; G.sel = -1; G.defTries = 0; G.defSubj = []; G.capTries = {}; closeVeil(); paintRival(false); clearHype(); if (G.mode === 'ai' && G.hyped) showScene(Number(G.hyped));
       if (!G.over && G.mode === 'ai' && G.st.turn === 'b') afterTurn(legalMoves(G.st), inCheck(G.st)); else renderAll();
       if (data.app === 'cards' && data.F && data.F.id) { F = data.F; setApp('cards'); paintBuddy(); if (F.done || !F.cur) renderSummary(); else renderCard(); renderLog(); }
       else if (data.app === 'trail') { if (data.F && data.F.lesson && !data.F.done && data.F.cur) { F = data.F; setApp('trail'); paintBuddy(); renderCard(); renderLog(); } else openTrail(false); }
-    } else { newGame(true); if (prefs.app === 'trail') openTrail(false); else { if (prefs.app === 'cards') { setApp('cards'); renderIdle(); } openSetup(); } }
+      else if (data.app === 'home') goHome();
+    } else { newGame(true); goHome(); }
     renderErrs(); renderFila(); initCloud();
   }
   const hot = window.claude && window.claude.hot;
