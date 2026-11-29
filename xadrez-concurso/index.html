@@ -2453,7 +2453,8 @@ if (typeof document !== 'undefined') (function () {
       return;
     }
     const count = ids => cardPoolFor('', 'both', ids).length;
-    const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias'; };
+    const day0 = t => { const x = new Date(t); return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    const ago = t => { const d = Math.round((day0(Date.now()) - day0(t)) / 864e5); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias'; };
     const row = (value, title, sub, checked) => h('label', null, h('input', { type: 'radio', name: 'fresh-pick', value, checked: checked ? '' : null }), h('b', null, title), h('small', null, sub));
     const all = fresh.map(l => l.id);
     openVeil(
