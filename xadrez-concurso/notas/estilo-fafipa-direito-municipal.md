@@ -353,3 +353,20 @@ Sem norma local a reunir. Se quiser vínculo com Curitiba, localizar a lei munic
 | 4199700 | Iretama 2026 | LO art. 8º | política de desenvolvimento | itens I–V (caso) | D | V falso |
 | 4265630 | Matinhos 2026 | LO | competências privativas | itens I–IV (caso) | D | II e III falsos |
 | 4265631 | Matinhos 2026 | LO art. 68 | infrações do Prefeito | itens I–IV | A | III falso |
+
+---
+
+## Adendo: outras 6 questões que dependem de norma municipal
+
+Estas questões vieram classificadas pelo Tec Concursos em outras matérias (Previdenciário, Ambiental, Urbanístico e Administrativo), mas cobram norma local. Ficaram fora dos decks FAFIPA e entram na etapa das leis de Curitiba, junto com as 24 de lei orgânica e estatuto listadas acima.
+
+| id | Prova | Norma local cobrada | Como cobra |
+|---|---|---|---|
+| 4139395 | Foz do Iguaçu, 2026 | Lei do RPPS municipal | caso prático; idade da aposentadoria compulsória (múltipla escolha de idades) |
+| 4139402 | Foz do Iguaçu, 2026 | Lei do RPPS municipal | lacuna; prazo para requerer pensão por morte com efeitos desde o óbito |
+| 4139407 | Foz do Iguaçu, 2026 | Lei do RPPS municipal | itens I a IV; requisitos da aposentadoria voluntária (idade, contribuição, tempo no serviço público e no cargo) |
+| 3339367 | Araucária, 2025 | Decreto municipal de licenciamento ambiental | sequência V/F; definições do decreto (resíduos perigosos etc.) |
+| 3339369 | Araucária, 2025 | Lei complementar municipal do Plano Diretor | itens; função social da cidade e diretrizes da política urbana |
+| 4265522 | Matinhos, 2026 | Lei municipal da Procuradoria (súmula administrativa) | caso prático; efeito vinculante da súmula administrativa ratificada pelo Prefeito |
+
+Equivalentes a localizar em Curitiba: lei do regime próprio de previdência dos servidores municipais; decreto ou lei municipal de licenciamento ambiental; lei do Plano Diretor; lei orgânica da Procuradoria-Geral do Município (súmulas administrativas).
