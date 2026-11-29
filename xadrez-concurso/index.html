@@ -2326,33 +2326,81 @@ if (typeof document !== 'undefined') (function () {
   let trailState = store.get('xq.trail', null);
   if (!trailState || typeof trailState !== 'object') trailState = {};
   trailState.done = trailState.done || {}; trailState.days = trailState.days || {}; trailState.xp = trailState.xp || 0;
+  // les: lições concluídas por unidade, cada uma com os cartões que continha. done/mig: registro antigo (por posição) e o que já foi convertido.
+  trailState.les = trailState.les || {}; trailState.mig = trailState.mig || {};
   function saveTrail() { store.set('xq.trail', trailState); if (trailCol) trailCol.doc('estado').set(trailState).catch(() => {}); }
   function mergeTrail(v) {
     if (!v || typeof v !== 'object') return;
     for (const k in (v.done || {})) if (!trailState.done[k]) trailState.done[k] = v.done[k];
     for (const k in (v.days || {})) trailState.days[k] = Math.max(trailState.days[k] || 0, v.days[k] || 0);
     trailState.xp = Math.max(trailState.xp || 0, v.xp || 0);
+    for (const k in (v.mig || {})) trailState.mig[k] = 1;
+    for (const k in (v.les || {})) {
+      const mine = trailState.les[k] || (trailState.les[k] = []);
+      for (const r of (v.les[k] || [])) if (r && Array.isArray(r.c) && !mine.some(m => m.ts === r.ts)) mine.push(r);
+      mine.sort((a, b) => a.ts - b.ts);
+    }
   }
   function trailStreak() { const t = today(); let d = trailState.days[t] ? t : t - 1, n = 0; while (trailState.days[d]) { n++; d--; } return n; }
-  function buildTrail(subject) {
+  // Cartões de cada unidade, na ordem do banco: flashcards primeiro, jurisprudência depois. "until" limita às listas que já existiam naquele momento.
+  function trailCards(subject, until) {
     const def = trails.find(t => t.subject === subject); if (!def) return null;
     const seen = new Set(), by = new Map(def.units.map(u => [u.id, { fc: [], ju: [] }])), loose = { fc: [], ju: [] };
-    for (const l of lists) for (const q0 of l.items) {
-      if (!subjectsOf(q0.m).includes(subject)) continue;
-      const id = qkey(q0); if (seen.has(id) || flags[id]) continue;
-      seen.add(id); const slot = by.get(q0.t && typeof q0.t === 'object' ? q0.t[subject] : q0.t) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
+    for (const l of lists) {
+      if (until && addedTs(l) > until) continue;
+      for (const q0 of l.items) {
+        if (!subjectsOf(q0.m).includes(subject)) continue;
+        const id = qkey(q0); if (seen.has(id) || flags[id]) continue;
+        seen.add(id); const slot = by.get(q0.t && typeof q0.t === 'object' ? q0.t[subject] : q0.t) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
+      }
     }
-    const units = [];
-    const add = (u, slot) => {
-      // Flashcards primeiro, jurisprudência depois, em lições de tamanho fixo; a sobra pequena entra na lição anterior.
-      const arr = slot.fc.concat(slot.ju), chunks = [];
-      for (let i = 0; i < arr.length; i += LESSON_SIZE) chunks.push(arr.slice(i, i + LESSON_SIZE));
-      if (chunks.length > 1 && chunks[chunks.length - 1].length < 4) chunks[chunks.length - 2].push(...chunks.pop());
-      const lessons = chunks.map((cards, i) => ({ id: subject + '|' + u.id + '|' + i, kind: cards.every(q => q.j) ? 'ju' : 'fc', cards, title: 'Lição ' + (i + 1) }));
+    const out = new Map(); for (const u of def.units) { const sl = by.get(u.id); out.set(u.id, sl.fc.concat(sl.ju)); }
+    out.set('_novos', loose.fc.concat(loose.ju));
+    return { def, out };
+  }
+  // Lições de tamanho fixo; a sobra pequena entra na lição anterior.
+  function lessonChunks(arr) {
+    const chunks = [];
+    for (let i = 0; i < arr.length; i += LESSON_SIZE) chunks.push(arr.slice(i, i + LESSON_SIZE));
+    if (chunks.length > 1 && chunks[chunks.length - 1].length < 4) chunks[chunks.length - 2].push(...chunks.pop());
+    return chunks;
+  }
+  // Converte o registro antigo (lição concluída = posição na unidade) em lições com a lista dos cartões,
+  // refazendo a divisão com as listas que existiam quando a lição foi feita.
+  function migrateTrail(subject) {
+    const olds = Object.keys(trailState.done).filter(id => id.startsWith(subject + '|') && !trailState.mig[id]);
+    if (!olds.length) return false;
+    olds.sort((a, b) => (trailState.done[a].ts || 0) - (trailState.done[b].ts || 0));
+    for (const id of olds) {
+      const rec = trailState.done[id] || {}, parts = id.split('|'), unit = parts[1], idx = +parts[2];
+      trailState.mig[id] = 1;
+      const tc = trailCards(subject, rec.ts || 0), arr = tc ? tc.out.get(unit) : null, ch = arr ? lessonChunks(arr)[idx] : null;
+      if (!ch || !ch.length) continue;
+      const key = subject + '|' + unit, list = trailState.les[key] || (trailState.les[key] = []), ts = rec.ts || Date.now();
+      if (!list.some(r => r.ts === ts)) list.push({ c: ch.map(q => q.id), ts, ok: rec.ok || 0, n: rec.n || ch.length });
+      list.sort((a, b) => a.ts - b.ts);
+    }
+    return true;
+  }
+  function buildTrail(subject) {
+    const tc = trailCards(subject); if (!tc) return null;
+    if (migrateTrail(subject)) saveTrail();
+    // Cartões que já fizeram parte de uma lição concluída nesta matéria.
+    const seen = new Set();
+    for (const k in trailState.les) if (k.startsWith(subject + '|')) for (const r of trailState.les[k]) for (const id of r.c) seen.add(id);
+    const units = [], kindOf = cards => cards.every(q => q.j) ? 'ju' : 'fc';
+    const add = u => {
+      const arr = tc.out.get(u.id) || [], byId = new Map(arr.map(q => [q.id, q])), lessons = [];
+      // Primeiro as lições concluídas, com os cartões que tinham; depois os cartões ainda não vistos, em lições novas.
+      for (const r of (trailState.les[subject + '|' + u.id] || [])) {
+        const cards = r.c.map(id => byId.get(id)).filter(Boolean);
+        if (cards.length) lessons.push({ id: subject + '|' + u.id + '|c' + r.ts, done: true, rec: r, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
+      }
+      for (const cards of lessonChunks(arr.filter(q => !seen.has(q.id)))) lessons.push({ id: subject + '|' + u.id + '|n' + lessons.length, done: false, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
       if (lessons.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', lessons });
     };
-    for (const u of def.units) add(u, by.get(u.id));
-    add({ id: '_novos', name: 'Cartões novos, ainda sem assunto' }, loose);
+    for (const u of tc.def.units) add(u);
+    add({ id: '_novos', name: 'Cartões novos, ainda sem assunto' });
     return { subject, units };
   }
   const OFFS = [0, 46, 78, 46, 0, -46, -78, -46];
@@ -2368,15 +2416,15 @@ if (typeof document !== 'undefined') (function () {
     if (bank === 'loading') { $('trail-note').textContent = 'Carregando o banco de questões…'; return; }
     const tr = buildTrail(sel.value);
     if (!tr) { $('trail-note').textContent = 'Ainda não há trilha montada. Use os modos Flashcards ou Xadrez.'; return; }
-    const all = tr.units.flatMap(u => u.lessons), nDone = all.filter(l => trailState.done[l.id]).length;
-    $('trail-note').textContent = nDone + ' de ' + all.length + ' lições concluídas · ' + tr.units.length + ' unidades. A primeira lição de cada unidade está sempre aberta; as seguintes abrem em sequência.';
-    const nowId = (all.find((l, i) => !trailState.done[l.id]) || {}).id; let step = 0, nowEl = null;
+    const all = tr.units.flatMap(u => u.lessons), nDone = all.filter(l => l.done).length;
+    $('trail-note').textContent = nDone + ' de ' + all.length + ' lições concluídas · ' + tr.units.length + ' unidades. A primeira lição de cada unidade está sempre aberta; as seguintes abrem em sequência. Cartões novos entram como lições novas.';
+    const nowId = (all.find(l => !l.done) || {}).id; let step = 0, nowEl = null;
     tr.units.forEach((u, ui) => {
-      const done = u.lessons.filter(l => trailState.done[l.id]).length, cards = u.lessons.reduce((a, l) => a + l.cards.length, 0);
+      const done = u.lessons.filter(l => l.done).length, cards = u.lessons.reduce((a, l) => a + l.cards.length, 0);
       map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1) + (u.ref ? ' · ' + u.ref : '')), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões')));
       const path = h('div', { class: 'path' });
       u.lessons.forEach((les, i) => {
-        const isDone = !!trailState.done[les.id], open = i === 0 || !!trailState.done[u.lessons[i - 1].id], now = les.id === nowId;
+        const isDone = !!les.done, open = i === 0 || !!u.lessons[i - 1].done, now = les.id === nowId;
         const gold = isDone && les.cards.every(q => srs[q.id] && srs[q.id].s === 2);
         const btn = h('button', { type: 'button', class: 'node' + (gold ? ' gold' : isDone ? ' done' : now ? ' now' : ''), disabled: open || isDone ? null : '',
           'aria-label': u.name + ', ' + les.title + (les.kind === 'ju' ? ', jurisprudência' : '') + (isDone ? ', concluída' : open ? ', aberta' : ', bloqueada'), onclick: () => startLesson(les, u, tr.subject) }, gold ? '★' : isDone ? '✓' : String(i + 1));
@@ -2405,7 +2453,7 @@ if (typeof document !== 'undefined') (function () {
   function startLesson(les, unit, subject) {
     F = { id: 'f' + Date.now().toString(36), subject, decks: null, label: '', src: 'both', goal: 0, n: 0, ok: 0, bad: 0, queued: 0, streak: 0, used: [],
       buddyId: CAST.some(c => c.id === prefs.buddy) ? prefs.buddy : pick(CAST).id, cur: null, phase: 'q', last: null, done: false, line: '',
-      lesson: { id: les.id, review: !!les.review, subject, unit: unit.id, unitName: unit.name, title: les.review ? 'Revisão' : les.title + (les.kind === 'ju' ? ' · jurisprudência' : ''), total: les.cards.length, cleared: 0, first: 0 },
+      lesson: { id: les.id, review: !!les.review, subject, unit: unit.id, unitName: unit.name, title: les.review ? 'Revisão' : les.title + (les.kind === 'ju' ? ' · jurisprudência' : ''), total: les.cards.length, cleared: 0, first: 0, cardIds: les.cards.map(q => q.id), recTs: les.done && les.rec ? les.rec.ts : 0 },
       queue: les.cards.map(q => Object.assign({}, q, { review: !!les.review })) };
     setApp('trail'); raining = Math.random() < RAIN_CHANCE; applyScheme();
     closeVeil(); paintBuddy(); buddySay('start'); nextCard(true); renderLog();
@@ -2414,11 +2462,17 @@ if (typeof document !== 'undefined') (function () {
   function finishLesson() {
     const L = F.lesson, xp = L.first + 5, t = today();
     F.done = true; F.cur = null;
-    if (!L.review) trailState.done[L.id] = { ts: Date.now(), ok: L.first, n: L.total };
+    if (!L.review) {
+      const key = L.subject + '|' + L.unit, list = trailState.les[key] || (trailState.les[key] = []), old = L.recTs ? list.find(r => r.ts === L.recTs) : null;
+      if (old) old.ok = Math.max(old.ok || 0, L.first);          // lição concluída refeita: fica o melhor resultado
+      else list.push({ c: L.cardIds, ts: Date.now(), ok: L.first, n: L.total });
+    }
     trailState.xp = (trailState.xp || 0) + xp; trailState.days[t] = (trailState.days[t] || 0) + xp; saveTrail();
     const rate = L.first / L.total; buddySay(rate >= .7 ? 'endGood' : rate >= .5 ? 'endMid' : 'endBad');
-    const tr = buildTrail(L.subject), all = tr ? tr.units.flatMap(u => u.lessons.map(l => [l, u])) : [];
-    const at = all.findIndex(([l]) => l.id === L.id), next = L.review ? null : (at >= 0 && all[at + 1]) || null, streak = trailStreak(), todayXp = trailState.days[t];
+    const tr = buildTrail(L.subject), ui = tr ? tr.units.findIndex(u => u.id === L.unit) : -1; let next = null;
+    // Próxima lição: a primeira ainda não concluída, desta unidade em diante.
+    if (tr && !L.review) for (let k = Math.max(ui, 0); k < tr.units.length && !next; k++) { const l = tr.units[k].lessons.find(x => !x.done); if (l) next = [l, tr.units[k]]; }
+    const streak = trailStreak(), todayXp = trailState.days[t];
     const box = $('fcard'); box.textContent = '';
     box.append(...[cardHead(L.review ? 'REVISADO!' : 'CONCLUÍDA!', '+' + xp + ' XP'),
       h('p', { class: 'stake' }, L.unitName + ' · ' + L.title),
@@ -2517,7 +2571,7 @@ if (typeof document !== 'undefined') (function () {
     let trailStat = loading ? 'Carregando…' : '';
     if (!loading && trails.length) {
       const tr = buildTrail(trails.some(x => x.subject === prefs.trail) ? prefs.trail : trails[0].subject), all = tr ? tr.units.flatMap(u => u.lessons) : [];
-      const done = all.filter(l => trailState.done[l.id]).length, streak = trailStreak();
+      const done = all.filter(l => l.done).length, streak = trailStreak();
       trailStat = (tr ? tr.subject.replace(/^Direito /, '') + ' · ' : '') + done + ' de ' + all.length + ' lições' + (streak ? ' · sequência de ' + streak + (streak === 1 ? ' dia' : ' dias') : '');
     }
     const due = Object.values(srs).filter(r => r && r.s === 1 && r.d <= t).length;
