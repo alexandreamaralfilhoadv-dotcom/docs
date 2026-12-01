@@ -2743,14 +2743,31 @@ if (typeof document !== 'undefined') (function () {
 
   /* ---- Caderno de erros: guardado na conta (db) e, como reserva, no navegador ---- */
   let errors = store.get('xq.errors', []); if (!Array.isArray(errors)) errors = [];
-  if (!errors.length) errors = history.filter(e => e && e.ok === false && e.q).map((e, i) => ({ id: (e.g || 'x') + '-' + (e.ts || i).toString(36), m: e.m, q: e.q, gab: !!e.gab, y: e.y ? 1 : 0, given: !e.gab, c: e.c || '', k: e.k || 'atk', p: e.p || 'w', g: e.g || 'x', gs: '', ts: e.ts || 0 }));
+  // Erros removidos: o registro da remoção fica guardado (aqui e na conta) para que outro aparelho ou uma falha de rede não os traga de volta.
+  let errDel = store.get('xq.errDel', {}); if (!errDel || typeof errDel !== 'object' || Array.isArray(errDel)) errDel = {};
+  if (!errors.length && !store.get('xq.errInit', 0)) errors = history.filter(e => e && e.ok === false && e.q).map((e, i) => ({ id: (e.g || 'x') + '-' + (e.ts || i).toString(36), m: e.m, q: e.q, gab: !!e.gab, y: e.y ? 1 : 0, given: !e.gab, c: e.c || '', k: e.k || 'atk', p: e.p || 'w', g: e.g || 'x', gs: '', ts: e.ts || 0 }));
   history = history.map(e => ({ m: e.m, ok: e.ok, t: e.t, p: e.p, k: e.k, g: e.g, ts: e.ts }));
+  store.set('xq.errInit', 1); errors = errors.filter(e => !errDel[e.id]);
   const errView = { game: '' };
   let cloudCol = null, cloudState = 'local';
   const saveErrLocal = () => store.set('xq.errors', errors.slice(-800));
   const putCloud = e => { if (!cloudCol) return Promise.resolve(); const v = Object.assign({}, e); delete v.id; return cloudCol.doc(e.id).set(v).catch(() => {}); };
   function addError(e) { errors.push(e); saveErrLocal(); putCloud(e); if (!$('panel-erros').hidden) renderErrs(); }
-  function removeError(e) { errors = errors.filter(x => x !== e); saveErrLocal(); if (cloudCol) cloudCol.doc(e.id).delete().catch(() => {}); renderErrs(); renderStatus(); }
+  const saveErrDel = () => {
+    const ks = Object.keys(errDel);
+    if (ks.length > 3000) for (const k of ks.sort((a, b) => errDel[a] - errDel[b]).slice(0, ks.length - 3000)) delete errDel[k];
+    store.set('xq.errDel', errDel);
+  };
+  // Na conta, a remoção vira uma marca no lugar do erro (em vez de apagar o registro), para valer em todos os aparelhos.
+  const dropCloud = (id, ts, when) => cloudCol ? cloudCol.doc(id).set({ del: when || Date.now(), ts: ts || when || Date.now() }).catch(() => {}) : Promise.resolve();
+  function forgetErrors(list) {
+    const now = Date.now(), gone = new Set(list);
+    errors = errors.filter(x => !gone.has(x));
+    for (const x of list) { errDel[x.id] = now; dropCloud(x.id, x.ts, now); }
+    saveErrDel(); saveErrLocal();
+  }
+  // "Já aprendi" remove o cartão do caderno inteiro: todas as vezes em que ele foi errado, em qualquer partida ou sessão.
+  function removeError(e) { forgetErrors(errors.filter(x => x === e || (x.q && x.q === e.q))); renderErrs(); renderStatus(); }
   async function initCloud() {
     try {
       if (!window.claude || !window.claude.use) return;
@@ -2770,7 +2787,14 @@ if (typeof document !== 'undefined') (function () {
       }).catch(() => {});
       const snap = await cloudCol.orderBy('ts', 'desc').limit(1000).get();
       const have = new Set(errors.map(e => e.id)), remote = new Set();
-      for (const d of snap.docs) { remote.add(d.id); const v = d.data(); if (!have.has(d.id) && v && typeof v.q === 'string') errors.push(Object.assign({}, v, { id: d.id })); }
+      for (const d of snap.docs) {
+        remote.add(d.id); const v = d.data();
+        if (v && v.del) { if (!errDel[d.id]) errDel[d.id] = v.del; continue; }                 // removido em outro aparelho
+        if (errDel[d.id]) { dropCloud(d.id, v && v.ts, errDel[d.id]); continue; }               // removido aqui, mas a conta ainda guardava
+        if (!have.has(d.id) && v && typeof v.q === 'string') errors.push(Object.assign({}, v, { id: d.id }));
+      }
+      for (const id of Object.keys(errDel)) if (!remote.has(id)) dropCloud(id, errDel[id], errDel[id]);   // remoções ainda sem marca na conta
+      errors = errors.filter(e => !errDel[e.id]); saveErrDel();
       errors.sort((a, b) => (a.ts || 0) - (b.ts || 0));
       cloudState = 'conta'; saveErrLocal(); renderErrs(); if (G) renderStatus();
       for (const e of errors.filter(e => !remote.has(e.id)).slice(-200)) await putCloud(e);
@@ -2812,8 +2836,7 @@ if (typeof document !== 'undefined') (function () {
   $('btn-clear-errs').addEventListener('click', ev => {
     if (!clearErrArmed) { clearErrArmed = true; ev.target.textContent = 'Confirmar: apagar todos os erros'; setTimeout(() => { clearErrArmed = false; ev.target.textContent = 'Apagar todo o caderno'; }, 4000); return; }
     clearErrArmed = false; ev.target.textContent = 'Apagar todo o caderno';
-    const old = errors; errors = []; saveErrLocal(); renderErrs(); renderStatus();
-    if (cloudCol) (async () => { for (const e of old) await cloudCol.doc(e.id).delete().catch(() => {}); })();
+    forgetErrors(errors.slice()); renderErrs(); renderStatus();
   });
 
   $('btn-restore').addEventListener('click', () => { off = []; jurOv = {}; store.set('xq.off', off); store.set('xq.jur', jurOv); rebuildLists(); renderLists(); renderStatus(); });
