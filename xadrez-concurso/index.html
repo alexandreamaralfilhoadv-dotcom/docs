@@ -2403,7 +2403,9 @@ if (typeof document !== 'undefined') (function () {
         if (cards.length) lessons.push({ id: subject + '|' + u.id + '|c' + r.ts, done: true, rec: r, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
       }
       for (const cards of lessonChunks(arr.filter(q => !seen.has(q.id)))) lessons.push({ id: subject + '|' + u.id + '|n' + lessons.length, done: false, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
-      if (lessons.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', pdfs: Array.isArray(u.pdfs) ? u.pdfs : [], lessons });
+      // Aula do curso ainda sem cartões: aparece só com o cabeçalho e o link do PDF.
+      const pdfs = Array.isArray(u.pdfs) ? u.pdfs : [];
+      if (lessons.length || pdfs.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', pdfs, lessons });
     };
     for (const u of tc.def.units) add(u);
     add({ id: '_novos', name: 'Cartões novos, ainda sem assunto' });
@@ -2427,7 +2429,7 @@ if (typeof document !== 'undefined') (function () {
     const nowId = (all.find(l => !l.done) || {}).id; let step = 0, nowEl = null;
     tr.units.forEach((u, ui) => {
       const done = u.lessons.filter(l => l.done).length, cards = u.lessons.reduce((a, l) => a + l.cards.length, 0);
-      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1) + (u.ref ? ' · ' + u.ref : '')), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões'),
+      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1) + (u.ref ? ' · ' + u.ref : '')), h('b', null, u.name), h('span', null, u.lessons.length ? done + ' de ' + u.lessons.length + (u.lessons.length === 1 ? ' lição · ' : ' lições · ') + cards + (cards === 1 ? ' cartão' : ' cartões') : 'Ainda sem flashcards desta aula'),
         u.pdfs.length ? h('div', { class: 'unit-pdfs' }, h('em', null, u.pdfs.length > 1 ? 'PDFs das aulas' : 'PDF da aula'), u.pdfs.filter(p => p && /^[\w-]{10,}$/.test(p.id || '')).map(p => h('a', { href: 'https://drive.google.com/file/d/' + p.id + '/view', target: '_blank', rel: 'noopener noreferrer', title: p.title || '' }, p.n || 'Abrir'))) : null));
       const path = h('div', { class: 'path' });
       u.lessons.forEach((les, i) => {
@@ -2436,7 +2438,7 @@ if (typeof document !== 'undefined') (function () {
         const btn = h('button', { type: 'button', class: 'node' + (gold ? ' gold' : isDone ? ' done' : now ? ' now' : ''), disabled: open || isDone ? null : '',
           'aria-label': u.name + ', ' + les.title + (les.kind === 'ju' ? ', jurisprudência' : '') + (isDone ? ', concluída' : open ? ', aberta' : ', bloqueada'), onclick: () => startLesson(les, u, tr.subject) }, gold ? '★' : isDone ? '✓' : String(i + 1));
         const el = h('div', { class: 'step', style: '--x:' + OFFS[step % OFFS.length] + 'px' }, now ? h('span', { class: 'tip' }, 'Começar') : null, btn,
-          h('span', { class: 'lbl' }, les.title + (les.kind === 'ju' ? ' · jurisprudência' : '') + ' · ' + les.cards.length + ' cartões'));
+          h('span', { class: 'lbl' }, les.title + (les.kind === 'ju' ? ' · jurisprudência' : '') + ' · ' + les.cards.length + (les.cards.length === 1 ? ' cartão' : ' cartões')));
         if (now) nowEl = el; path.append(el); step++;
       });
       const due = u.lessons.flatMap(l => l.cards).filter(q => { const r = srs[q.id]; return r && r.s === 1 && r.d <= t0; });
@@ -2446,7 +2448,7 @@ if (typeof document !== 'undefined') (function () {
           h('span', { class: 'lbl' }, 'Revisão · ' + les.cards.length + (les.cards.length === 1 ? ' cartão vencido' : ' cartões vencidos'))));
         step++;
       }
-      map.append(path);
+      if (path.firstChild) map.append(path);
     });
     return nowEl;
   }
