@@ -2355,7 +2355,9 @@ if (typeof document !== 'undefined') (function () {
       for (const q0 of l.items) {
         if (!subjectsOf(q0.m).includes(subject)) continue;
         const id = qkey(q0); if (seen.has(id) || flags[id]) continue;
-        seen.add(id); const slot = by.get(q0.t && typeof q0.t === 'object' ? q0.t[subject] : q0.t) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
+        const unit = q0.t && typeof q0.t === 'object' ? q0.t[subject] : q0.t;
+        if (unit === '-') continue;          // cartão de matéria mista que pertence só à outra matéria: fica fora desta trilha
+        seen.add(id); const slot = by.get(unit) || loose; (l.juris ? slot.ju : slot.fc).push(Object.assign({ id, j: l.juris ? 1 : 0 }, q0));
       }
     }
     const out = new Map(); for (const u of def.units) { const sl = by.get(u.id); out.set(u.id, sl.fc.concat(sl.ju)); }
