@@ -585,6 +585,10 @@ body.cards .top p { display: none; }
 .unit-head small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
 .unit-head b { font-family: var(--f-display); font-weight: 400; font-size: 17px; line-height: 1.25; }
 .unit-head span { font-size: 12px; color: var(--on-bg-muted); }
+.unit-pdfs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.unit-pdfs em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--on-bg-muted); margin-right: 2px; }
+.unit-pdfs a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 2px solid var(--gold); border-radius: 16px; color: var(--gold); background: transparent; font-size: 13px; font-weight: 700; text-decoration: none; }
+.unit-pdfs a:hover, .unit-pdfs a:focus-visible { background: var(--gold); color: var(--on-gold); outline: none; }
 .path { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 0 14px; }
 .step { position: relative; transform: translateX(var(--x, 0)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .node { width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--frame); background: var(--field); color: var(--ink); font-family: var(--f-display); font-size: 21px; box-shadow: 0 6px 0 var(--frame); display: grid; place-items: center; cursor: pointer; }
@@ -2397,7 +2401,7 @@ if (typeof document !== 'undefined') (function () {
         if (cards.length) lessons.push({ id: subject + '|' + u.id + '|c' + r.ts, done: true, rec: r, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
       }
       for (const cards of lessonChunks(arr.filter(q => !seen.has(q.id)))) lessons.push({ id: subject + '|' + u.id + '|n' + lessons.length, done: false, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
-      if (lessons.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', lessons });
+      if (lessons.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', pdfs: Array.isArray(u.pdfs) ? u.pdfs : [], lessons });
     };
     for (const u of tc.def.units) add(u);
     add({ id: '_novos', name: 'Cartões novos, ainda sem assunto' });
@@ -2421,7 +2425,8 @@ if (typeof document !== 'undefined') (function () {
     const nowId = (all.find(l => !l.done) || {}).id; let step = 0, nowEl = null;
     tr.units.forEach((u, ui) => {
       const done = u.lessons.filter(l => l.done).length, cards = u.lessons.reduce((a, l) => a + l.cards.length, 0);
-      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1) + (u.ref ? ' · ' + u.ref : '')), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões')));
+      map.append(h('div', { class: 'unit-head' }, h('small', null, 'Unidade ' + (ui + 1) + (u.ref ? ' · ' + u.ref : '')), h('b', null, u.name), h('span', null, done + ' de ' + u.lessons.length + ' lições · ' + cards + ' cartões'),
+        u.pdfs.length ? h('div', { class: 'unit-pdfs' }, h('em', null, u.pdfs.length > 1 ? 'PDFs das aulas' : 'PDF da aula'), u.pdfs.filter(p => p && /^[\w-]{10,}$/.test(p.id || '')).map(p => h('a', { href: 'https://drive.google.com/file/d/' + p.id + '/view', target: '_blank', rel: 'noopener noreferrer', title: p.title || '' }, p.n || 'Abrir'))) : null));
       const path = h('div', { class: 'path' });
       u.lessons.forEach((les, i) => {
         const isDone = !!les.done, open = i === 0 || !!u.lessons[i - 1].done, now = les.id === nowId;
