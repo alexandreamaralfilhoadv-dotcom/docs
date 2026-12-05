@@ -1260,7 +1260,7 @@ if (typeof document !== 'undefined') (function () {
   let app = 'chess', F = null;
   // Leitura em voz alta dos cartões: a voz do próprio aparelho, quando ele oferece uma.
   const synth = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
-  let voiceTimer = 0, voiceRun = 0, voiceNote = '';
+  let voiceTimer = 0, voiceRun = 0, voiceNote = '', voiceQ = [], voiceCur = null, voiceTick = 0, voiceVoice = null;
   // New Stuff: decks adicionados há pouco. A data vem do banco ("added"), da importação, ou do próprio código das listas antigas.
   const NEW_DAYS = 15;
   function addedTs(l) {
@@ -2246,35 +2246,63 @@ if (typeof document !== 'undefined') (function () {
     return out.flatMap(c => c.length <= 320 ? [c] : c.split(/,\s+/).map((w, i, all) => i < all.length - 1 ? w + ',' : w).flatMap(w => w.length <= 320 ? [w] : w.split(/\s+/)).reduce((acc, w) => { const k = acc.length - 1; if (k >= 0 && (acc[k] + ' ' + w).length <= 240) acc[k] += ' ' + w; else acc.push(w); return acc; }, [])).map(c => c.replace(/\s+/g, ' ').trim()).filter(Boolean);
   }
   function voicePick() {
-    const vs = synth.getVoices().filter(v => /^pt/i.test(v.lang || ''));
-    return vs.find(v => /^pt[-_]BR/i.test(v.lang) && v.default) || vs.find(v => /^pt[-_]BR/i.test(v.lang)) || vs[0] || null;
+    if (voiceVoice) return voiceVoice;          // a lista de vozes é lenta de consultar em alguns celulares: pergunta-se uma vez
+    try {
+      const vs = synth.getVoices().filter(v => /^pt/i.test(v.lang || ''));
+      voiceVoice = vs.find(v => /^pt[-_]BR/i.test(v.lang) && v.default) || vs.find(v => /^pt[-_]BR/i.test(v.lang)) || vs[0] || null;
+    } catch (e) {}
+    return voiceVoice;
   }
-  function voiceStop() { clearTimeout(voiceTimer); voiceRun++; if (synth) try { synth.cancel(); } catch (e) {} }
-  function voiceSay(text) {
+  function voiceStop() {
+    voiceRun++; voiceQ = []; voiceCur = null; clearTimeout(voiceTimer); clearInterval(voiceTick); voiceTick = 0;
+    if (synth) try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {}
+  }
+  // Fala um trecho por vez; o seguinte só entra quando o anterior termina. Assim o toque nos botões nunca espera a voz.
+  function voiceNext(run) {
+    if (run !== voiceRun) return;
+    const c = voiceQ.shift();
+    if (c == null) { voiceCur = null; clearInterval(voiceTick); voiceTick = 0; return; }
+    try {
+      const u = new SpeechSynthesisUtterance(c), me = { u, done: false, t: Date.now() }, v = voicePick();
+      const next = () => { if (me.done) return; me.done = true; setTimeout(() => voiceNext(run), 0); };
+      u.lang = 'pt-BR'; if (v) u.voice = v;
+      u.onend = next;
+      u.onerror = ev => {
+        if (run !== voiceRun || ev.error === 'interrupted' || ev.error === 'canceled') return;
+        voiceNote = ev.error === 'not-allowed' ? 'O aparelho bloqueou o som. Toque no botão Voz duas vezes para liberar.' : 'Não foi possível ler em voz alta neste aparelho (' + (ev.error || 'erro') + ').';
+        if ($('deck-note')) $('deck-note').textContent = voiceNote;
+        voiceQ = []; next();
+      };
+      voiceCur = me; synth.speak(u);
+    } catch (e) { voiceQ = []; }
+  }
+  function voiceSay(text, now) {
     if (!synth || !prefs.voz) return;
-    const busy = synth.speaking || synth.pending; voiceStop();
-    const run = voiceRun, chunks = voiceChunks(text), voice = voicePick();
-    const go = () => {
+    let busy = false; try { busy = synth.speaking || synth.pending; } catch (e) {}
+    voiceStop();
+    const run = voiceRun; voiceQ = voiceChunks(text);
+    const start = () => {
       if (run !== voiceRun) return;
-      for (const c of chunks) {
-        const u = new SpeechSynthesisUtterance(c); u.lang = 'pt-BR'; if (voice) u.voice = voice;
-        u.onerror = ev => {
-          if (run !== voiceRun || ev.error === 'interrupted' || ev.error === 'canceled') return;
-          voiceNote = ev.error === 'not-allowed' ? 'O aparelho bloqueou o som. Toque no botão Voz de novo para liberar.' : 'Não foi possível ler em voz alta neste aparelho (' + (ev.error || 'erro') + ').';
-          if ($('deck-note')) $('deck-note').textContent = voiceNote;
-        };
-        synth.speak(u);
-      }
+      voiceNext(run);
+      // Alguns navegadores não avisam quando a fala termina: confere-se de tempos em tempos e segue-se adiante.
+      voiceTick = setInterval(() => {
+        if (run !== voiceRun) return;
+        let idle = true; try { idle = !synth.speaking && !synth.pending; } catch (e) {}
+        const me = voiceCur; if (me && !me.done && idle && Date.now() - me.t > 700) { me.done = true; voiceNext(run); }
+      }, 350);
     };
-    // Logo depois de interromper uma fala, alguns navegadores engolem a seguinte: espera-se um instante.
-    if (busy) voiceTimer = setTimeout(go, 90); else go();
+    // No toque que liga a voz, fala-se na hora (é o que libera o som no aparelho). Nos demais, só depois de a tela reagir ao toque;
+    // e, logo depois de interromper uma fala, espera-se um instante, porque alguns navegadores engolem a seguinte.
+    if (now && !busy) start(); else voiceTimer = setTimeout(start, busy ? 140 : 40);
   }
   // Lê o cartão em exibição: enunciado e pergunta; depois da resposta, resultado, gabarito e justificativa.
-  function voiceCard() {
-    if (!prefs.voz || !F || F.done || !F.cur) return;
-    const q = F.cur, YES = q.y ? 'sim' : 'certo', NO = q.y ? 'não' : 'errado';
-    if (F.phase === 'q') voiceSay(q.q + '\n' + (q.y ? 'Sim ou não?' : 'Certo ou errado?'));
-    else if (F.last) voiceSay((F.last.unknown ? 'Você não sabia.' : F.last.ok ? 'Acertou.' : 'Errou.') + ' Gabarito: ' + (q.g ? YES : NO) + '.\n' + (q.c || ''));
+  function voiceCard(now) {
+    try {          // a voz é um acessório: nenhuma falha dela pode travar o cartão
+      if (!prefs.voz || !F || F.done || !F.cur) return;
+      const q = F.cur, YES = q.y ? 'sim' : 'certo', NO = q.y ? 'não' : 'errado';
+      if (F.phase === 'q') voiceSay(q.q + '\n' + (q.y ? 'Sim ou não?' : 'Certo ou errado?'), now);
+      else if (F.last) voiceSay((F.last.unknown ? 'Você não sabia.' : F.last.ok ? 'Acertou.' : 'Errou.') + ' Gabarito: ' + (q.g ? YES : NO) + '.\n' + (q.c || ''), now);
+    } catch (e) {}
   }
   function paintVoice() {
     const b = $('deck-voice'), on = !!prefs.voz && !!synth;
@@ -2284,9 +2312,9 @@ if (typeof document !== 'undefined') (function () {
   $('deck-voice').addEventListener('click', () => {
     if (!synth) { $('deck-note').textContent = 'Este aparelho não oferece leitura em voz alta dentro desta página. Abra o StudyChess pelo navegador do celular (Chrome ou Safari) e tente de novo.'; return; }
     prefs.voz = !prefs.voz; store.set('xq.prefs', prefs); paintVoice(); $('deck-note').textContent = '';
-    if (prefs.voz) voiceCard(); else voiceStop();
+    if (prefs.voz) voiceCard(true); else voiceStop();
   });
-  if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => {});   // força o carregamento da lista de vozes
+  if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => { voiceVoice = null; });   // a lista de vozes chegou ou mudou: escolhe-se de novo
   paintVoice();
   function cardHead(label, right) {
     return h('div', { class: 'duelhead' }, h('div', { class: 'duel atk' }, h('span', { class: 'side' }, label), h('span', { class: 'vs' }, right)));
