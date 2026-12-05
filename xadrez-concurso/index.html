@@ -533,6 +533,13 @@ body.cards .top p { display: none; }
 .deck-bar .meter { flex: 1; min-width: 80px; height: 10px; border: 2px solid var(--on-bg); border-radius: 99px; overflow: hidden; background: rgba(0, 0, 0, .4); }
 .deck-bar .meter i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .25s ease-out; }
 .deck-bar .btn { box-shadow: 2px 2px 0 var(--gold); text-shadow: none; }
+/* Interruptor da leitura em voz alta: fica ligado até ser desligado. */
+.deck-bar .btn.voice { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 3px 12px; margin-left: auto; }
+.deck-bar .btn.voice svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.deck-bar .btn.voice .waves { display: none; }
+.deck-bar .btn.voice[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--on-gold); }
+.deck-bar .btn.voice[aria-pressed="true"] .waves { display: inline; }
+.deck-bar .btn.voice[aria-pressed="true"] .mute { display: none; }
 .item.fcard { width: 100%; }
 .fcard .sum-note { margin: 0; }
 .deck-note { color: var(--on-bg-muted); font-size: 12px; margin: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
@@ -679,6 +686,10 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
           <span id="deck-count"></span>
           <div class="meter" id="deck-meter-wrap" aria-hidden="true"><i id="deck-meter"></i></div>
           <button class="btn small" id="deck-end" type="button">Encerrar sessão</button>
+          <button class="btn small voice" id="deck-voice" type="button" aria-pressed="false" title="Leitura em voz alta">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+            <span id="deck-voice-label">Voz</span>
+          </button>
         </div>
         <div class="item fcard" id="fcard"></div>
         <p class="deck-note" id="deck-note"></p>
@@ -1247,6 +1258,9 @@ if (typeof document !== 'undefined') (function () {
   let off = store.get('xq.off', []); if (!Array.isArray(off)) off = [];
   // Modo em uso ('chess' ou 'cards') e a sessão de flashcards em andamento.
   let app = 'chess', F = null;
+  // Leitura em voz alta dos cartões: a voz do próprio aparelho, quando ele oferece uma.
+  const synth = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
+  let voiceTimer = 0, voiceRun = 0, voiceNote = '';
   // New Stuff: decks adicionados há pouco. A data vem do banco ("added"), da importação, ou do próprio código das listas antigas.
   const NEW_DAYS = 15;
   function addedTs(l) {
@@ -2157,6 +2171,7 @@ if (typeof document !== 'undefined') (function () {
     $('buddy-name').textContent = c.name; $('buddy-line').textContent = (F && F.line) || '';
   }
   function setApp(a) {
+    voiceStop();
     app = a; if (a !== 'home') { prefs.app = a; store.set('xq.prefs', prefs); }
     const study = a !== 'chess', lesson = a === 'trail' && !!F && !!F.lesson;
     document.body.classList.toggle('cards', study); document.body.classList.toggle('home', a === 'home');
@@ -2196,6 +2211,7 @@ if (typeof document !== 'undefined') (function () {
     const on = !!F && !F.done && !!F.cur;
     $('deck-bar').hidden = !on;
     $('deck-end').textContent = F && F.lesson ? 'Sair da lição' : 'Encerrar sessão';
+    if (!on) voiceStop();          // resumo, fim de lição ou tela sem cartão: a leitura para
     if (F && F.lesson) {
       const L = F.lesson;
       $('deck-count').textContent = L.title + ' · ' + L.cleared + ' de ' + L.total;
@@ -2208,6 +2224,70 @@ if (typeof document !== 'undefined') (function () {
     }
     $('deck-keys').textContent = on ? (F.phase === 'q' ? 'Teclado: ' + (F.cur.y ? 'S sim · N não' : 'C certo · E errado') + ' · ? não sei' : F.last && F.last.ok && !F.last.rep ? 'Teclado: F fácil · D difícil' : 'Teclado: Enter continua') : '';
   }
+  /* ---- Leitura em voz alta dos cartões (voz do próprio aparelho). O interruptor fica ligado até ser desligado;
+     com ele ligado, cada cartão é lido ao aparecer e, depois da resposta, o gabarito e a justificativa. ---- */
+  // Só para a fala: abreviações por extenso. O texto na tela não muda.
+  const SPOKEN = [[/\bArts\./g, 'Artigos'], [/\barts\./g, 'artigos'], [/\bArt\./g, 'Artigo'], [/\bart\./g, 'artigo'], [/§§\s*/g, 'parágrafos '], [/§\s*/g, 'parágrafo '],
+    [/\bnº\s*/g, 'número '], [/\bn\.\s*(?=\d)/g, 'número '], [/\bc\/c\b/g, 'combinado com'], [/\bp\/\s+/g, 'para '], [/\b[Rr]el\.\s+orig\./g, 'relator originário'], [/\b[Rr]el\./g, 'relator'],
+    [/\b[Rr]ed\./g, 'redator'], [/\bMin\./g, 'ministro'], [/\bj\.\s+(?=\d)/g, 'julgado em '], [/\s*\[\.\.\.\]\s*/g, ' '], [/\s*→\s*/g, ' para '], [/[«»“”]/g, '"']];
+  const spoken = t => SPOKEN.reduce((x, r) => x.replace(r[0], r[1]), String(t || ''));
+  // Frases curtas, uma por vez: falas longas são cortadas no meio por alguns navegadores.
+  function voiceChunks(text) {
+    const out = [];
+    for (const line of spoken(text).split(/\n+/)) {
+      const parts = line.split(/([.!?;:]\s+)/); let cur = '';
+      for (let i = 0; i < parts.length; i += 2) {
+        const piece = (parts[i] || '') + (parts[i + 1] || '');
+        if (cur && (cur + piece).length > 220) { out.push(cur); cur = ''; }
+        cur += piece;
+      }
+      if (cur.trim()) out.push(cur);
+    }
+    return out.flatMap(c => c.length <= 320 ? [c] : c.split(/,\s+/).map((w, i, all) => i < all.length - 1 ? w + ',' : w).flatMap(w => w.length <= 320 ? [w] : w.split(/\s+/)).reduce((acc, w) => { const k = acc.length - 1; if (k >= 0 && (acc[k] + ' ' + w).length <= 240) acc[k] += ' ' + w; else acc.push(w); return acc; }, [])).map(c => c.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+  function voicePick() {
+    const vs = synth.getVoices().filter(v => /^pt/i.test(v.lang || ''));
+    return vs.find(v => /^pt[-_]BR/i.test(v.lang) && v.default) || vs.find(v => /^pt[-_]BR/i.test(v.lang)) || vs[0] || null;
+  }
+  function voiceStop() { clearTimeout(voiceTimer); voiceRun++; if (synth) try { synth.cancel(); } catch (e) {} }
+  function voiceSay(text) {
+    if (!synth || !prefs.voz) return;
+    const busy = synth.speaking || synth.pending; voiceStop();
+    const run = voiceRun, chunks = voiceChunks(text), voice = voicePick();
+    const go = () => {
+      if (run !== voiceRun) return;
+      for (const c of chunks) {
+        const u = new SpeechSynthesisUtterance(c); u.lang = 'pt-BR'; if (voice) u.voice = voice;
+        u.onerror = ev => {
+          if (run !== voiceRun || ev.error === 'interrupted' || ev.error === 'canceled') return;
+          voiceNote = ev.error === 'not-allowed' ? 'O aparelho bloqueou o som. Toque no botão Voz de novo para liberar.' : 'Não foi possível ler em voz alta neste aparelho (' + (ev.error || 'erro') + ').';
+          if ($('deck-note')) $('deck-note').textContent = voiceNote;
+        };
+        synth.speak(u);
+      }
+    };
+    // Logo depois de interromper uma fala, alguns navegadores engolem a seguinte: espera-se um instante.
+    if (busy) voiceTimer = setTimeout(go, 90); else go();
+  }
+  // Lê o cartão em exibição: enunciado e pergunta; depois da resposta, resultado, gabarito e justificativa.
+  function voiceCard() {
+    if (!prefs.voz || !F || F.done || !F.cur) return;
+    const q = F.cur, YES = q.y ? 'sim' : 'certo', NO = q.y ? 'não' : 'errado';
+    if (F.phase === 'q') voiceSay(q.q + '\n' + (q.y ? 'Sim ou não?' : 'Certo ou errado?'));
+    else if (F.last) voiceSay((F.last.unknown ? 'Você não sabia.' : F.last.ok ? 'Acertou.' : 'Errou.') + ' Gabarito: ' + (q.g ? YES : NO) + '.\n' + (q.c || ''));
+  }
+  function paintVoice() {
+    const b = $('deck-voice'), on = !!prefs.voz && !!synth;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false'); $('deck-voice-label').textContent = on ? 'Voz ligada' : 'Voz';
+    b.title = on ? 'Leitura em voz alta ligada. Toque para desligar.' : 'Ligar a leitura em voz alta dos cartões';
+  }
+  $('deck-voice').addEventListener('click', () => {
+    if (!synth) { $('deck-note').textContent = 'Este aparelho não oferece leitura em voz alta dentro desta página. Abra o StudyChess pelo navegador do celular (Chrome ou Safari) e tente de novo.'; return; }
+    prefs.voz = !prefs.voz; store.set('xq.prefs', prefs); paintVoice(); $('deck-note').textContent = '';
+    if (prefs.voz) voiceCard(); else voiceStop();
+  });
+  if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => {});   // força o carregamento da lista de vozes
+  paintVoice();
   function cardHead(label, right) {
     return h('div', { class: 'duelhead' }, h('div', { class: 'duel atk' }, h('span', { class: 'side' }, label), h('span', { class: 'vs' }, right)));
   }
@@ -2250,7 +2330,7 @@ if (typeof document !== 'undefined') (function () {
     if (q.rep) {   // repetição dentro da lição: só serve para concluir a lição, não mexe em histórico nem na fixação
       if (ok) F.lesson.cleared++; else F.queue.push(Object.assign({}, q));
       F.phase = 'v'; F.last = { ok, unknown, given, before: null, rep: true };
-      buddySay(ok ? 'right' : unknown ? 'unknown' : 'wrong'); renderCard();
+      buddySay(ok ? 'right' : unknown ? 'unknown' : 'wrong'); renderCard(); voiceCard();
       const f0 = $('fcard').querySelector('.go .btn'); if (f0) f0.focus({ preventScroll: true });
       return;
     }
@@ -2264,7 +2344,7 @@ if (typeof document !== 'undefined') (function () {
     } else { F.ok++; F.streak++; }
     F.n++; F.phase = 'v'; F.last = { ok, unknown, given, before };
     buddySay(ok ? (F.streak % 3 === 0 ? 'streak' : 'right') : unknown ? 'unknown' : 'wrong');
-    renderCard(); renderLog(); if (!$('panel-desempenho').hidden) renderPerf();
+    renderCard(); voiceCard(); renderLog(); if (!$('panel-desempenho').hidden) renderPerf();
     const f = $('fcard').querySelector('.rate .btn, .go .btn'); if (f) f.focus({ preventScroll: true });
   }
   function rateCard(how) {
@@ -2276,7 +2356,7 @@ if (typeof document !== 'undefined') (function () {
     if (!F || F.done) return;
     if (F.lesson) {
       const nx = F.queue.shift(); if (!nx) return finishLesson();
-      F.cur = nx; F.t0 = Date.now(); F.phase = 'q'; F.last = null; renderCard(); topCard(); return;
+      F.cur = nx; F.t0 = Date.now(); F.phase = 'q'; F.last = null; renderCard(); topCard(); voiceCard(); return;
     }
     if (F.goal && F.n >= F.goal) return endCards();
     const q = pickCard();
@@ -2286,7 +2366,7 @@ if (typeof document !== 'undefined') (function () {
     }
     F.used.push(q.id); F.cur = q; F.t0 = Date.now(); F.phase = 'q'; F.last = null;
     if (first !== true && q.review) buddySay('review');
-    renderCard(); topCard();
+    renderCard(); topCard(); voiceCard();
   }
   function endCards(exhausted) {
     if (!F) return;
