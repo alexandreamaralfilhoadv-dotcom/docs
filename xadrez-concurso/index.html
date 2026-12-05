@@ -540,6 +540,19 @@ body.cards .top p { display: none; }
 .deck-bar .btn.voice[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--on-gold); }
 .deck-bar .btn.voice[aria-pressed="true"] .waves { display: inline; }
 .deck-bar .btn.voice[aria-pressed="true"] .mute { display: none; }
+/* Com a voz ligada: botão de ouvir de novo no canto inferior direito e alvos de toque bem maiores. */
+.voice-replay { position: fixed; z-index: 30; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); width: 68px; height: 68px; border-radius: 50%;
+  display: grid; place-items: center; padding: 0; background: var(--gold); color: var(--on-gold); border: 3px solid var(--on-gold); box-shadow: 3px 3px 0 var(--frame); cursor: pointer; }
+.voice-replay svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.voice-replay:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--frame); }
+.voice-replay:focus-visible { outline: 3px solid var(--on-bg); outline-offset: 3px; }
+body.voz .deck { padding-bottom: 100px; }
+body.voz .fcard .answers .ans.c, body.voz .fcard .answers .ans.e { min-height: 188px; font-size: 28px; flex-direction: column; gap: 10px; }
+body.voz .fcard .answers .ans .bubble { width: 44px; height: 44px; font-size: 22px; }
+body.voz .fcard .answers .ans.u { min-height: 72px; font-size: 19px; }
+body.voz .fcard .rate .btn { min-height: 132px; font-size: 26px; gap: 6px; }
+body.voz .fcard .rate .btn small { font-size: 13px; }
+body.voz .fcard .go .btn.primary { min-height: 120px; font-size: 26px; }
 .item.fcard { width: 100%; }
 .fcard .sum-note { margin: 0; }
 .deck-note { color: var(--on-bg-muted); font-size: 12px; margin: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
@@ -694,6 +707,9 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
         <div class="item fcard" id="fcard"></div>
         <p class="deck-note" id="deck-note"></p>
         <p class="deck-note keys" id="deck-keys"></p>
+        <button class="voice-replay" id="voice-replay" type="button" aria-label="Ouvir de novo" title="Ouvir de novo" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 3.5v4.2h4.2"/></svg>
+        </button>
       </div>
     </section>
     <section class="table" aria-label="Tabuleiro">
@@ -2212,6 +2228,7 @@ if (typeof document !== 'undefined') (function () {
     $('deck-bar').hidden = !on;
     $('deck-end').textContent = F && F.lesson ? 'Sair da lição' : 'Encerrar sessão';
     if (!on) voiceStop();          // resumo, fim de lição ou tela sem cartão: a leitura para
+    $('voice-replay').hidden = !(on && prefs.voz && synth);
     if (F && F.lesson) {
       const L = F.lesson;
       $('deck-count').textContent = L.title + ' · ' + L.cleared + ' de ' + L.total;
@@ -2308,7 +2325,11 @@ if (typeof document !== 'undefined') (function () {
     const b = $('deck-voice'), on = !!prefs.voz && !!synth;
     b.setAttribute('aria-pressed', on ? 'true' : 'false'); $('deck-voice-label').textContent = on ? 'Voz ligada' : 'Voz';
     b.title = on ? 'Leitura em voz alta ligada. Toque para desligar.' : 'Ligar a leitura em voz alta dos cartões';
+    document.body.classList.toggle('voz', on);          // voz ligada: botões de resposta e de avanço maiores
+    $('voice-replay').hidden = !(on && F && !F.done && F.cur);
   }
+  // Ouvir de novo: repete o que cabe ao momento, o enunciado antes da resposta ou o gabarito e a justificativa depois dela.
+  $('voice-replay').addEventListener('click', () => voiceCard(true));
   $('deck-voice').addEventListener('click', () => {
     if (!synth) { $('deck-note').textContent = 'Este aparelho não oferece leitura em voz alta dentro desta página. Abra o StudyChess pelo navegador do celular (Chrome ou Safari) e tente de novo.'; return; }
     prefs.voz = !prefs.voz; store.set('xq.prefs', prefs); paintVoice(); $('deck-note').textContent = '';
