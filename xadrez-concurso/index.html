@@ -2562,12 +2562,13 @@ if (typeof document !== 'undefined') (function () {
     const units = [], kindOf = cards => cards.every(q => q.j) ? 'ju' : 'fc';
     const add = u => {
       const arr = tc.out.get(u.id) || [], byId = new Map(arr.map(q => [q.id, q])), lessons = [];
+      for (const q of arr) for (const a of (q.a || [])) if (!byId.has(a)) byId.set(a, q);
       // Primeiro as lições concluídas, com os cartões que tinham; depois os cartões ainda não vistos, em lições novas.
       for (const r of (trailState.les[subject + '|' + u.id] || [])) {
-        const cards = r.c.map(id => byId.get(id)).filter(Boolean);
+        const cards = [...new Set(r.c.map(id => byId.get(id)).filter(Boolean))];
         if (cards.length) lessons.push({ id: subject + '|' + u.id + '|c' + r.ts, done: true, rec: r, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
       }
-      for (const cards of lessonChunks(arr.filter(q => !seen.has(q.id)))) lessons.push({ id: subject + '|' + u.id + '|n' + lessons.length, done: false, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
+      for (const cards of lessonChunks(arr.filter(q => !seen.has(q.id) && !(q.a || []).some(a => seen.has(a))))) lessons.push({ id: subject + '|' + u.id + '|n' + lessons.length, done: false, kind: kindOf(cards), cards, title: 'Lição ' + (lessons.length + 1) });
       // Aula do curso ainda sem cartões: aparece só com o cabeçalho e o link do PDF.
       const pdfs = Array.isArray(u.pdfs) ? u.pdfs : [];
       if (lessons.length || pdfs.length) units.push({ id: u.id, name: u.name, ref: u.ref || '', pdfs, lessons });
@@ -2846,12 +2847,38 @@ if (typeof document !== 'undefined') (function () {
       const snap = await srsCol.get(); let changed = false;
       for (const d of snap.docs) {
         const m = (d.data() || {}).m || {};
-        for (const k in m) { const a = srs[k], b = m[k]; if (b && typeof b === 'object' && (!a || (b.n || 0) > (a.n || 0))) { srs[k] = b; changed = true; } }
+        for (const k in m) { const a = srs[k], b = m[k]; if (b && typeof b === 'object' && (!a || (b.n || 0) > (a.n || 0) || (b.mg && !a.mg))) { srs[k] = b; changed = true; } }
       }
       for (const k in srs) srsDirty.add(k[0]);   // devolve à conta o que só existia neste navegador
       if (changed) { store.set('xq.srs', srs); renderFila(); }
       flushSrs();
     } catch (e) { /* segue com o que há no navegador */ }
+    srsReady = true; srsAliases();
+  }
+  // Cartão que substituiu outro (campo "a" no banco: chaves dos cartões retirados, como o par espelhado da mesma tese)
+  // herda o histórico do retirado. O registro antigo fica marcado (mg) para não ser somado de novo, nem por outro aparelho.
+  let srsReady = false;
+  function srsAliases() {
+    if (!srsReady || bank !== 'ok') return;
+    let any = false;
+    for (const l of lists) for (const q of l.items) {
+      if (!Array.isArray(q.a)) continue;
+      const key = qkey(q);
+      for (const old of q.a) {
+        const o = srs[old]; if (!o || o.mg || old === key || !o.n) continue;
+        const r = srs[key] || (srs[key] = { n: 0, r: 0, w: 0, k: 0, d: 0, l: 0, s: 0 });
+        if (o.s === 1) { if (r.s === 1) { r.d = Math.min(r.d, o.d); r.k = Math.min(r.k, o.k || 0); } else { r.s = 1; r.d = o.d; r.k = o.k || 0; delete r.fx; } }
+        else if (!r.s && o.s) { r.s = o.s; r.d = o.d; r.k = o.k || 0; if (o.fx) r.fx = 1; }
+        r.n += o.n || 0; r.r += o.r || 0; r.w += o.w || 0; if (o.u) r.u = (r.u || 0) + o.u;
+        if (Array.isArray(o.e) && o.e.length) r.e = (Array.isArray(r.e) ? r.e : []).concat(o.e).sort((x, y) => x - y).slice(-20);
+        r.l = Math.max(r.l || 0, o.l || 0);
+        srs[old] = { n: o.n, r: 0, w: 0, k: 0, d: 0, l: o.l || 0, s: 0, mg: 1 };
+        srsDirty.add(old[0]); srsDirty.add(key[0]); any = true;
+      }
+    }
+    if (!any) return;
+    store.set('xq.srs', srs); clearTimeout(srsTimer); srsTimer = setTimeout(flushSrs, 1500);
+    if (!$('panel-erros').hidden) { renderFila(); if (rvView.fracos) renderFracos(); }
   }
   const days = n => n <= 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias';
   const ago = n => n <= 0 ? 'hoje' : n === 1 ? 'ontem' : 'há ' + n + ' dias';
@@ -3111,7 +3138,7 @@ if (typeof document !== 'undefined') (function () {
   fetch('questoes.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { builtin = Array.isArray(d.lists) ? d.lists : []; trails = Array.isArray(d.trails) ? d.trails : []; bank = 'ok'; })
     .catch(() => { bank = 'fail'; })
-    .then(() => { rebuildLists(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); });
+    .then(() => { rebuildLists(); srsAliases(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); });
   function start(data) {
     if (data && data.G && data.G.st) {
       G = data.G; G.thinking = false; G.sel = -1; G.defTries = 0; G.defSubj = []; G.capTries = {}; closeVeil(); paintRival(false); clearHype(); if (G.mode === 'ai' && G.hyped) showScene(Number(G.hyped));
@@ -3120,7 +3147,7 @@ if (typeof document !== 'undefined') (function () {
       else if (data.app === 'trail') { if (data.F && data.F.lesson && !data.F.done && data.F.cur) { F = data.F; setApp('trail'); paintBuddy(); renderCard(); renderLog(); } else openTrail(false); }
       else if (data.app === 'home') goHome();
     } else { newGame(true); goHome(); }
-    renderErrs(); renderFila(); initCloud();
+    renderErrs(); renderFila(); initCloud().then(() => { if (!srsCol) { srsReady = true; srsAliases(); } });
   }
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ G, F, app }));
