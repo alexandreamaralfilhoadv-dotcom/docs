@@ -482,6 +482,13 @@ details.err .just { background: var(--surface-2); border-radius: 4px; padding: 1
 .fila-sum div { background: var(--surface-2); border-radius: 4px; padding: 6px 8px; border-left: 4px solid var(--frame); }
 .fila-sum b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .fila-sum span { font-size: 11px; color: var(--muted); }
+.fracos-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fracos-sum .t3 { border-left-color: var(--bad, #b3261e); }
+.fracos-sum .t2 { border-left-color: var(--gold, #c9a227); }
+.fracos-map { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fracos-map th, .fracos-map td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--surface-2); }
+.fracos-map th { font-size: 11px; color: var(--muted); font-weight: 700; }
+.fracos-map td.num, .fracos-map th.num { text-align: right; font-variant-numeric: tabular-nums; width: 3.2em; }
 .prog { display: inline-flex; gap: 3px; vertical-align: middle; }
 .prog i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--frame); }
 .prog i.on { background: var(--ok); border-color: var(--ok); }
@@ -828,6 +835,7 @@ Direito Penal;O crime é doloso quando o agente quis o resultado.;C;Art. 18, I, 
         <div class="seg" role="group" aria-label="O que mostrar">
           <button type="button" id="rv-fila" aria-pressed="true">Fila de fixação</button>
           <button type="button" id="rv-erros" aria-pressed="false">Erros por partida</button>
+          <button type="button" id="rv-fracos" aria-pressed="false">Pontos fracos</button>
           <button type="button" id="rv-flags" aria-pressed="false">Sinalizadas</button>
         </div>
         <div id="view-flags" class="block" hidden>
@@ -836,6 +844,24 @@ Direito Penal;O crime é doloso quando o agente quis o resultado.;C;Art. 18, I, 
           <div id="flags" class="block"></div>
           <div class="row" id="flags-actions" hidden><button class="btn small" id="btn-copy-flags" type="button">Copiar relatório para revisão</button></div>
           <textarea id="flags-report" class="flags-report" readonly hidden rows="8" style="width:100%;font-size:12px"></textarea>
+        </div>
+        <div id="view-fracos" class="block" hidden>
+          <h2>Pontos fracos</h2>
+          <p class="note">Todo cartão que você já errou ou não soube, mesmo que tenha acertado depois. Maior dificuldade: 3 erros ou mais. Dificuldade média: 2 erros. Dificuldade normal: 1 erro.</p>
+          <div class="fila-sum fracos-sum" id="fracos-sum"></div>
+          <label class="field" for="fracos-filter">Matéria
+            <select id="fracos-filter"><option value="">Todas as matérias</option></select>
+          </label>
+          <label class="field" for="fracos-level">Nível
+            <select id="fracos-level"><option value="1">Todos os níveis</option><option value="2">Maior e média dificuldade</option><option value="3">Só maior dificuldade</option></select>
+          </label>
+          <div class="row" id="fracos-actions" hidden>
+            <button class="btn primary" id="btn-fracos-go" type="button">Sessão especial</button>
+            <button class="btn small" id="btn-fracos-copy" type="button">Copiar lista para usar com IA</button>
+          </div>
+          <textarea id="fracos-report" class="flags-report" readonly hidden rows="8" style="width:100%;font-size:12px"></textarea>
+          <div id="fracos-map" class="block"></div>
+          <div id="fracos" class="block"></div>
         </div>
         <div id="view-fila" class="block">
           <p class="note" id="fila-where"></p>
@@ -2104,7 +2130,7 @@ if (typeof document !== 'undefined') (function () {
 
   /* ---- Abas e controles ---- */
   const TABS = ['partida', 'questoes', 'desempenho', 'erros'];
-  function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'erros') showReview(rvView.fila); }
+  function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'erros') { if (rvView.fracos) showFracos(); else showReview(rvView.fila); } }
   TABS.forEach(t => $('tab-' + t).addEventListener('click', () => showTab(t)));
   $('opt-reforco').checked = !!prefs.reforco;
   $('opt-reforco').addEventListener('change', ev => { prefs.reforco = ev.target.checked; store.set('xq.prefs', prefs); });
@@ -2408,9 +2434,9 @@ if (typeof document !== 'undefined') (function () {
       F.cur = nx; F.t0 = Date.now(); F.phase = 'q'; F.last = null; renderCard(); topCard(); voiceCard(); return;
     }
     if (F.goal && F.n >= F.goal) return endCards();
-    const q = pickCard();
+    const q = F.fixed ? (F.fixed.shift() || null) : pickCard();
     if (!q) {
-      if (bank === 'loading') { F.waiting = true; F.cur = null; const box = $('fcard'); box.textContent = ''; box.append(cardHead('FLASHCARDS', 'Um instante'), h('p', { class: 'stake' }, 'Carregando o banco de questões…')); deckChrome(); return; }
+      if (!F.fixed && bank === 'loading') { F.waiting = true; F.cur = null; const box = $('fcard'); box.textContent = ''; box.append(cardHead('FLASHCARDS', 'Um instante'), h('p', { class: 'stake' }, 'Carregando o banco de questões…')); deckChrome(); return; }
       return endCards(true);
     }
     F.used.push(q.id); F.cur = q; F.t0 = Date.now(); F.phase = 'q'; F.last = null;
@@ -2434,7 +2460,7 @@ if (typeof document !== 'undefined') (function () {
       F.exhausted && F.n ? h('p', { class: 'note sum-note' }, 'Você viu todos os cartões desta seleção.') : null,
       !F.n ? h('p', { class: 'note sum-note' }, 'Troque a matéria ou o tipo de cartão, ou importe um deck na aba Questões.') : null,
       h('div', { class: 'row' },
-        F.n ? h('button', { type: 'button', class: 'btn primary', onclick: () => startCards(F.decks ? { decks: F.decks, label: F.label } : null) }, 'Nova sessão igual') : null,
+        F.n ? h('button', { type: 'button', class: 'btn primary', onclick: () => F.again ? F.again() : startCards(F.decks ? { decks: F.decks, label: F.label } : null) }, F.again ? 'Nova sessão de pontos fracos' : 'Nova sessão igual') : null,
         h('button', { type: 'button', class: F.n ? 'btn' : 'btn primary', onclick: openSetup }, 'Mudar as opções'),
         F.bad ? h('button', { type: 'button', class: 'btn', onclick: () => { errView.game = F.id; rvView.fila = false; if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); } showTab('erros'); $('panel-erros').scrollIntoView({ block: 'nearest' }); } }, 'Ver os erros desta sessão') : null)].filter(Boolean));
     $('deck-note').textContent = '';
@@ -2447,6 +2473,16 @@ if (typeof document !== 'undefined') (function () {
       buddyId: CAST.some(c => c.id === prefs.buddy) ? prefs.buddy : pick(CAST).id, cur: null, phase: 'q', last: null, done: false, line: '' };
     raining = Math.random() < RAIN_CHANCE; applyScheme();
     closeVeil(); paintBuddy(); buddySay('start'); nextCard(true); renderLog(); if (!$('panel-desempenho').hidden) renderPerf();
+  }
+  // Sessão com cartões escolhidos de antemão, na ordem dada (pontos fracos).
+  function startFixed(cards, label, again) {
+    setApp('cards');
+    F = { id: 'f' + Date.now().toString(36), subject: '', decks: null, label, src: 'both', goal: cards.length, n: 0, ok: 0, bad: 0, queued: 0, streak: 0, used: [],
+      buddyId: CAST.some(c => c.id === prefs.buddy) ? prefs.buddy : pick(CAST).id, cur: null, phase: 'q', last: null, done: false, line: '',
+      fixed: cards.map(q => Object.assign({}, q, { review: false })), again };
+    raining = Math.random() < RAIN_CHANCE; applyScheme();
+    closeVeil(); paintBuddy(); buddySay('start'); nextCard(true); renderLog(); if (!$('panel-desempenho').hidden) renderPerf();
+    window.scrollTo(0, 0);
   }
   $('deck-end').addEventListener('click', () => { if (F && F.lesson) openTrail(); else endCards(); });
 
@@ -2773,7 +2809,11 @@ if (typeof document !== 'undefined') (function () {
   function srsAnswer(key, outcome) {   // outcome: 'wrong' | 'unknown' | 'hard' | 'easy'
     const r = srs[key] || (srs[key] = { n: 0, r: 0, w: 0, k: 0, d: 0, l: 0, s: 0 }), t = today(), inQueue = r.s === 1;
     r.n++; r.l = t;
-    if (outcome === 'wrong' || outcome === 'unknown') { r.w++; r.s = 1; r.k = 0; r.d = t + STEPS[0]; }
+    if (outcome === 'wrong' || outcome === 'unknown') {
+      r.w++; r.s = 1; r.k = 0; r.d = t + STEPS[0];
+      if (outcome === 'unknown') r.u = (r.u || 0) + 1;
+      (Array.isArray(r.e) ? r.e : (r.e = [])).push(t); if (r.e.length > 20) r.e.shift();   // dias dos erros, para o painel de pontos fracos
+    }
     else {
       r.r++;
       if (outcome === 'hard') { r.s = 1; r.k = 0; r.d = t + STEPS[0]; }                       // acerto duvidoso: mesma regra do erro
@@ -2781,7 +2821,7 @@ if (typeof document !== 'undefined') (function () {
       else { r.s = 2; r.d = t + EASY_DAYS; }                                                  // nova e fácil: adiada por um mês
     }
     saveSrs(key);
-    if (!$('panel-erros').hidden) renderFila();
+    if (!$('panel-erros').hidden) { renderFila(); if (rvView.fracos) renderFracos(); }
   }
   function srsDrop(key) { const r = srs[key]; if (!r) return; r.s = 2; r.fx = 1; r.k = STEPS.length; r.d = today() + EASY_DAYS; saveSrs(key); renderFila(); }
   function saveSrs(key) {
@@ -2863,12 +2903,103 @@ if (typeof document !== 'undefined') (function () {
   function showReview(fila) {
     rvView.fila = fila; $('rv-fila').setAttribute('aria-pressed', fila); $('rv-erros').setAttribute('aria-pressed', !fila);
     $('rv-flags').setAttribute('aria-pressed', false); $('view-flags').hidden = true;
+    rvView.fracos = false; $('rv-fracos').setAttribute('aria-pressed', false); $('view-fracos').hidden = true;
     $('view-fila').hidden = !fila; $('view-erros').hidden = fila; if (fila) renderFila(); else renderErrs();
     renderFlags();
   }
   $('rv-flags').addEventListener('click', () => {
-    for (const b of ['rv-fila', 'rv-erros']) $(b).setAttribute('aria-pressed', false);
+    for (const b of ['rv-fila', 'rv-erros', 'rv-fracos']) $(b).setAttribute('aria-pressed', false);
+    rvView.fracos = false; $('view-fracos').hidden = true;
     $('rv-flags').setAttribute('aria-pressed', true); $('view-fila').hidden = true; $('view-erros').hidden = true; $('view-flags').hidden = false; renderFlags();
+  });
+  /* ---- Pontos fracos: todo cartão já errado, por nível de dificuldade (3 erros ou mais, 2 erros, 1 erro) ---- */
+  const TIERS = [[3, 'Maior dificuldade', '3 erros ou mais'], [2, 'Dificuldade média', '2 erros'], [1, 'Dificuldade normal', '1 erro']];
+  const tierOf = w => w >= 3 ? 3 : w === 2 ? 2 : 1;
+  function fracosRows() {
+    const idx = new Map(); for (const l of lists) for (const q of l.items) { const k = qkey(q); if (!idx.has(k)) idx.set(k, Object.assign({ juris: !!l.juris, id: k }, q)); }
+    const rows = [];
+    for (const k in srs) { const r = srs[k]; if (r && r.w > 0 && !flags[k]) { const q = idx.get(k); if (q) rows.push({ k, r, q, tier: tierOf(r.w) }); } }
+    return rows;
+  }
+  // Mais difíceis primeiro; dentro do nível, mais erros e depois o que você não vê há mais tempo.
+  const fracosSort = rows => rows.sort((a, b) => b.tier - a.tier || b.r.w - a.r.w || a.r.l - b.r.l);
+  function fracosShown() {
+    const sub = $('fracos-filter').value, min = +$('fracos-level').value || 1;
+    return fracosSort(fracosRows().filter(x => x.tier >= min && (!sub || subjectsOf(x.q.m).includes(sub))));
+  }
+  const errWord = n => n + (n === 1 ? ' erro' : ' erros');
+  function renderFracos() {
+    const box = $('fracos'); if (!box) return;
+    const all = fracosRows(), t = today();
+    const fsel = $('fracos-filter'), cur = fsel.value, subs = [...new Set(all.flatMap(x => subjectsOf(x.q.m)))].sort((a, b) => a.localeCompare(b));
+    fsel.textContent = ''; fsel.append(h('option', { value: '' }, 'Todas as matérias (' + all.length + ')'));
+    for (const sName of subs) fsel.append(h('option', { value: sName }, sName + ' (' + all.filter(x => subjectsOf(x.q.m).includes(sName)).length + ')'));
+    fsel.value = subs.includes(cur) ? cur : '';
+    const sub = fsel.value, inSub = all.filter(x => !sub || subjectsOf(x.q.m).includes(sub)), shown = fracosShown();
+    const sum = $('fracos-sum'); sum.textContent = '';
+    for (const [tier, name] of TIERS) sum.append(h('div', { class: 't' + tier }, h('b', null, String(inSub.filter(x => x.tier === tier).length)), h('span', null, name.toLowerCase())));
+    $('fracos-actions').hidden = !shown.length; $('fracos-report').hidden = true;
+    $('btn-fracos-go').textContent = 'Sessão especial · ' + shown.length + (shown.length === 1 ? ' cartão' : ' cartões');
+    // Onde a dificuldade se concentra: por matéria ou, com a matéria escolhida, por aula da trilha.
+    const map = $('fracos-map'); map.textContent = '';
+    const def = sub ? trails.find(x => x.subject === sub) : null, groups = new Map();
+    for (const x of inSub) {
+      let names;
+      if (!sub) names = subjectsOf(x.q.m);
+      else if (def) { const u = x.q.t && typeof x.q.t === 'object' ? x.q.t[sub] : x.q.t, un = def.units.find(y => y.id === u); names = [un ? un.name : 'Fora das aulas da trilha']; }
+      else names = null;
+      for (const n of names || []) { const g = groups.get(n) || [0, 0, 0]; g[3 - x.tier]++; groups.set(n, g); }
+    }
+    const gr = [...groups.entries()].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1] || b[1][2] - a[1][2] || a[0].localeCompare(b[0]));
+    if (gr.length > 1) map.append(h('table', { class: 'fracos-map' },
+      h('thead', null, h('tr', null, h('th', null, sub ? 'Aula' : 'Matéria'), h('th', { class: 'num' }, 'Maior'), h('th', { class: 'num' }, 'Média'), h('th', { class: 'num' }, 'Normal'))),
+      h('tbody', null, gr.map(([n, g]) => h('tr', null, h('td', null, n), h('td', { class: 'num' }, String(g[0])), h('td', { class: 'num' }, String(g[1])), h('td', { class: 'num' }, String(g[2])))))));
+    box.textContent = '';
+    if (!shown.length) { box.append(h('p', { class: 'note' }, all.length ? 'Nenhum cartão com este filtro.' : 'Nenhum erro registrado até aqui. Os cartões entram aqui sozinhos quando você erra ou responde "não sei".')); return; }
+    const card = x => h('details', { class: 'err' },
+      h('summary', null,
+        h('span', { class: 'meta' }, h('span', null, x.q.m), h('span', { class: 'tag ' + (x.tier === 3 ? 'bad' : 'dim') }, errWord(x.r.w)),
+          h('span', null, 'visto ' + x.r.n + (x.r.n === 1 ? ' vez' : ' vezes') + ' · último ' + (x.r.e && x.r.e.length ? 'erro ' + ago(t - x.r.e[x.r.e.length - 1]) : 'contato ' + ago(t - x.r.l)))),
+        h('span', { class: 'q' }, x.q.q), h('span', { class: 'more' }, 'Ver gabarito e justificativa')),
+      h('div', { class: 'ans-box' },
+        h('p', null, 'Gabarito: ', h('b', null, lbl(x.q.g, x.q.y)), '. ' + errWord(x.r.w) + (x.r.u ? ' (' + x.r.u + ' por "não sei")' : '') + ' e ' + x.r.r + (x.r.r === 1 ? ' acerto.' : ' acertos.')),
+        h('p', { class: 'just' }, x.q.c || 'Este item não tem justificativa no material.')));
+    let cut = false;
+    for (const [tier, name, crit] of TIERS) {
+      const g = shown.filter(x => x.tier === tier); if (!g.length) continue;
+      if (g.length > 60) cut = true;
+      box.append(h('div', { class: 'errgroup' }, h('h3', null, name + ' (' + crit + ') · ' + g.length), g.slice(0, 60).map(card)));
+    }
+    if (cut) box.append(h('p', { class: 'note' }, 'A lista mostra os 60 primeiros de cada nível. A sessão especial e a cópia incluem todos.'));
+  }
+  function fracosReport() {
+    const shown = fracosShown(), sub = $('fracos-filter').value, out = ['PONTOS FRACOS' + (sub ? ' · ' + sub : '') + ' · ' + shown.length + (shown.length === 1 ? ' cartão' : ' cartões'), 'Cartões que errei ao menos uma vez, dos mais difíceis para os menos difíceis.', ''];
+    for (const [tier, name, crit] of TIERS) {
+      const g = shown.filter(x => x.tier === tier); if (!g.length) continue;
+      out.push('=== ' + name.toUpperCase() + ' (' + crit + ') · ' + g.length + ' ===', '');
+      g.forEach((x, i) => out.push((i + 1) + '. [' + x.q.m + '] ' + errWord(x.r.w) + ', ' + x.r.r + (x.r.r === 1 ? ' acerto' : ' acertos'), 'Enunciado: ' + x.q.q, 'Gabarito: ' + lbl(x.q.g, x.q.y), 'Justificativa: ' + (x.q.c || 'sem justificativa no material'), ''));
+    }
+    return out.join('\n');
+  }
+  function showFracos() {
+    for (const b of ['rv-fila', 'rv-erros', 'rv-flags']) $(b).setAttribute('aria-pressed', false);
+    rvView.fracos = true; $('rv-fracos').setAttribute('aria-pressed', true);
+    $('view-fila').hidden = true; $('view-erros').hidden = true; $('view-flags').hidden = true; $('view-fracos').hidden = false; renderFracos();
+  }
+  function startFracos() {
+    const cards = fracosShown().map(x => x.q); if (!cards.length) return;
+    const sub = $('fracos-filter').value;
+    if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); }
+    startFixed(cards, 'Pontos fracos' + (sub ? ' · ' + sub : ''), startFracos);
+  }
+  $('rv-fracos').addEventListener('click', showFracos);
+  $('fracos-filter').addEventListener('change', renderFracos);
+  $('fracos-level').addEventListener('change', renderFracos);
+  $('btn-fracos-go').addEventListener('click', startFracos);
+  $('btn-fracos-copy').addEventListener('click', async ev => {
+    const text = fracosReport(), ta = $('fracos-report'), btn = ev.currentTarget;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado'; setTimeout(() => { btn.textContent = 'Copiar lista para usar com IA'; }, 2500); }
+    catch (e) { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); }
   });
   $('btn-copy-flags').addEventListener('click', async ev => {
     const text = flagsReport(), ta = $('flags-report'), btn = ev.currentTarget;
