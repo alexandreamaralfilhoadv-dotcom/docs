@@ -1,4 +1,5 @@
 <title>StudyChess</title>
+<meta name="claude:search" content="Jogo de xadrez de estudo: você joga contra uma rival ilustrada em estilo mangá e, a cada captura, julga cartões de Certo ou Errado. Tem listas de flashcards, trilhas por matéria, cenário de biblioteca que muda com o horário e esquema noturno. Também chamado de xadrez de quiz ou jogo de revisão com cartões.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Symbols+2&display=swap">
 <style>
@@ -277,7 +278,59 @@ button { cursor: pointer; }
   color: var(--on-bg-muted);
 }
 .tab[aria-selected="true"] { color: var(--on-gold); background: var(--gold); }
+.ed-discs, .ed-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-pill { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; font: inherit; font-size: 13px; line-height: 1.25; color: #1b1b1b; border: 2px solid; border-radius: 14px; padding: 7px 14px 7px 11px; cursor: pointer; max-width: 100%; }
+.ed-discs .ed-pill { font-weight: 700; font-size: 14px; min-width: 150px; }
+.ed-pill small { font-size: 11.5px; opacity: .8; }
+.ed-pill.sel { outline: 3px solid var(--frame); outline-offset: 1px; }
+.ed-pill.g2 { background: #b9e4bf; border-color: #2e7d32; }
+.ed-pill.g1 { background: #e1f1b8; border-color: #7cb342; }
+.ed-pill.y { background: #ffeeb0; border-color: #e0a800; }
+.ed-pill.r { background: #ffc9c2; border-color: #c62828; }
+.ed-pill.cz { background: #e3e3e3; border-color: #9a9a9a; }
+.bang { position: absolute; top: -8px; right: -6px; width: 19px; height: 19px; border-radius: 50%; background: #e65100; color: #fff; font: 700 13px/19px Arial, sans-serif; text-align: center; border: 2px solid #fff; box-sizing: content-box; width: 15px; height: 15px; line-height: 15px; }
+.bang.inl { position: static; display: inline-block; margin-right: 6px; }
+.ed-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.ed-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.ed-legend i.ed-pill { width: 18px; height: 12px; padding: 0; border-radius: 6px; cursor: default; display: inline-block; border-width: 2px; }
+.ed-map { display: flex; flex-direction: column; gap: 10px; }
+.ed-det { margin-top: 2px; }
+details.ed-all { border: 2px solid var(--frame); border-radius: 6px; background: var(--surface); }
+details.ed-all > summary { cursor: pointer; padding: 10px 12px; }
+details.ed-all > .ed-groups { padding: 10px; }
+body.home.edv .book { display: block; }
+body.home.edv .tabs { display: none; }
+body.home.edv #btn-menu { display: none; }
 .panel { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.ed-next { border: 3px solid var(--frame); border-top: 10px solid var(--accent); border-radius: 6px; background: var(--surface); box-shadow: 5px 5px 0 var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ed-next h3 { margin: 0; }
+.ed-next p { margin: 0; }
+.ed-next .en-sub { font-family: var(--f-display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.ed-next .en-meta { font-weight: 700; font-size: 14px; }
+.ed-go { width: 100%; min-height: 58px; font-size: 20px; }
+.ed-banner { padding: 8px 12px; background: var(--ok-bg); color: var(--ok); border-radius: 4px; font-weight: 700; font-size: 14px; }
+.ed-seqbox > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.ed-seq { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.ed-row { background: var(--surface-2); border-radius: 4px; border-left: 5px solid var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ed-row.next { border-left-color: var(--gold); background: var(--warn-bg); }
+.ed-row.full { border-left-color: var(--ok); }
+.ed-row .er-main, .ed-row .er-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.ed-row small { color: var(--muted); font-size: 12px; }
+.ed-row .pbar { width: 100%; height: 10px; border: 2px solid var(--frame); border-radius: 99px; overflow: hidden; background: var(--surface); }
+.ed-row .pbar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s ease-out; }
+.ed-row.full .pbar i { background: var(--ok); }
+.ed-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.ed-box { border: 2px solid var(--frame); border-radius: 6px; background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ed-list { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 5px; }
+.ed-groups { display: flex; flex-direction: column; gap: 10px; }
+details.ed { border: 2px solid var(--frame); border-radius: 6px; background: var(--surface); }
+details.ed > summary { cursor: pointer; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+details.ed[open] > summary { border-bottom: 2px solid var(--frame); }
+table.ed td, table.ed th { padding: 6px 8px; vertical-align: top; }
+table.ed tr.wk td { background: var(--surface-2); }
+table.ed select { font: inherit; font-size: 12px; margin-left: 6px; max-width: 120px; background: var(--field); color: var(--ink); border: 2px solid var(--frame); border-radius: 4px; }
+table.ed small { display: block; margin-top: 2px; font-size: 11px; }
+
 .panel h2 { font-family: var(--f-display); font-size: 17px; font-weight: 400; margin: 0; text-wrap: balance; }
 .panel h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 700; }
 .block { display: flex; flex-direction: column; gap: 8px; }
@@ -633,13 +686,11 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
 .home { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 18px; padding-top: 3vh; }
 .home-hi { margin: 0; font-family: var(--f-display); font-size: clamp(22px, 5vw, 30px); line-height: 1.2; color: var(--on-bg); text-shadow: 2px 2px 0 var(--accent), 0 0 14px rgba(0, 0, 0, .85); text-align: center; }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 600px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 980px) { .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 860px) { .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .home-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 16px 18px; min-height: 150px; background: var(--surface); color: var(--ink); border: 3px solid var(--frame); border-top: 12px solid var(--frame); border-radius: 8px; box-shadow: 6px 6px 0 var(--gold); cursor: pointer; }
 .home-card.trail { border-top-color: var(--accent); }
 .home-card.chess { border-top-color: var(--sq-dark); }
 .home-card.cards { border-top-color: var(--gold); }
-.home-card.plan { border-top-color: var(--ok); }
 .home-card b { font-family: var(--f-display); font-weight: 400; font-size: 24px; line-height: 1.15; }
 .home-card .d { font-size: 14px; line-height: 1.4; color: var(--muted); font-weight: 500; }
 .home-card .s { margin-top: auto; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--surface-2); padding: 3px 9px; border-radius: 3px; }
@@ -648,38 +699,9 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
 .home-card:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--gold); }
 .home-extra { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; color: var(--on-bg); font-size: 13px; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
 .home-extra .btn { text-shadow: none; box-shadow: 3px 3px 0 var(--frame); }
-/* ---- Plano de estudos ---- */
-.plan { width: 100%; max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
-.plan-body { display: flex; flex-direction: column; gap: 14px; }
-.plan-top, .plan-card, .plan-next { background: var(--surface); color: var(--ink); border: 3px solid var(--frame); border-radius: 6px; box-shadow: 5px 5px 0 var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-.plan-card p, .plan-next p { margin: 0; }
-.plan h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 20px; line-height: 1.2; }
-.plan h3 { margin: 4px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.plan-top .row, .plan-card .row { display: flex; gap: 8px; flex-wrap: wrap; }
-.plan-top { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 8px 12px; }
-.plan-top .field { flex: 1 1 220px; }
-.plan-next { border-top-width: 10px; border-top-color: var(--accent); }
-.plan-next .pn-sub { font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.15; }
-.plan-next .pn-meta { font-weight: 700; font-size: 14px; }
-.plan-go { width: 100%; min-height: 58px; font-size: 20px; }
-.plan-banner { margin: 0; padding: 8px 12px; background: var(--ok-bg); color: var(--ok); border-radius: 4px; font-weight: 700; font-size: 14px; }
-.plan-seq { display: flex; flex-direction: column; gap: 8px; }
-.plan-row { background: var(--surface-2); border-radius: 4px; border-left: 5px solid var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-.plan-row.next { border-left-color: var(--gold); background: var(--warn-bg); }
-.plan-row.full { border-left-color: var(--ok); }
-.plan-row .pr-main, .plan-row .pr-foot { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.plan-row .pr-main b { font-size: 15px; }
-.plan-row small { color: var(--muted); font-size: 12px; }
-.plan-row .pbar { width: 100%; height: 10px; border: 2px solid var(--frame); border-radius: 99px; overflow: hidden; background: var(--surface); }
-.plan-row .pbar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s ease-out; }
-.plan-row.full .pbar i { background: var(--ok); }
-.pe-list { display: flex; flex-direction: column; gap: 6px; }
-.pe-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); padding: 6px 8px; border-radius: 4px; font-weight: 700; font-size: 14px; }
-.pe-item small { color: var(--muted); font-weight: 500; }
-.pe-btns { display: flex; gap: 4px; flex: none; }
 @media (orientation: landscape) and (max-height: 560px) {
   .home { padding-top: 0; gap: 10px; }
-  .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .home-card { min-height: 0; padding: 10px 12px; border-top-width: 8px; }
   .home-card b { font-size: 18px; }
   .home-card .d { font-size: 12.5px; }
@@ -723,18 +745,6 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
         <p class="note" id="trail-note"></p>
       </div>
       <div id="trail-map"></div>
-    </section>
-    <section class="plan" id="plan" aria-label="Plano de estudos" hidden>
-      <div class="plan-top" id="plan-top">
-        <label class="field" for="plan-ed">Edital
-          <select id="plan-ed"></select>
-        </label>
-        <div class="row">
-          <button class="btn small" id="plan-edit" type="button">Editar edital</button>
-          <button class="btn small" id="plan-new" type="button">Novo edital</button>
-        </div>
-      </div>
-      <div class="plan-body" id="plan-body"></div>
     </section>
     <section class="deck" id="deck" aria-label="Flashcards" hidden>
       <div class="buddy" id="buddy">
@@ -788,6 +798,7 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
         <button class="tab" role="tab" id="tab-questoes" aria-controls="panel-questoes" aria-selected="false" type="button">Questões</button>
         <button class="tab" role="tab" id="tab-desempenho" aria-controls="panel-desempenho" aria-selected="false" type="button">Desempenho</button>
         <button class="tab" role="tab" id="tab-erros" aria-controls="panel-erros" aria-selected="false" type="button">Revisão</button>
+        <button class="tab" role="tab" id="tab-edital" aria-controls="panel-edital" aria-selected="false" type="button">Edital</button>
       </div>
 
       <div class="panel" id="panel-partida" role="tabpanel" aria-labelledby="tab-partida">
@@ -940,6 +951,10 @@ Direito Penal;O crime é doloso quando o agente quis o resultado.;C;Art. 18, I, 
           <button class="btn small" id="btn-clear-hist" type="button">Apagar histórico</button>
         </div>
         <div id="perf"></div>
+      </div>
+
+      <div class="panel" id="panel-edital" role="tabpanel" aria-labelledby="tab-edital" hidden>
+        <div id="edital" class="block"></div>
       </div>
     </section>
   </div>
@@ -1985,7 +2000,7 @@ if (typeof document !== 'undefined') (function () {
     const answer = given => {
       const unknown = given === null, ok = !unknown && given === q.g, checked = inCheck(G.st);
       const before = track && srs[q.id] ? Object.assign({}, srs[q.id]) : null;   // cópia: o registro muda ao gravar esta resposta
-      history.push(Object.assign({ m: q.m, ok, t: Date.now() - t0, p: who, k: kind, g: G.id, ts: Date.now() }, unknown ? { u: 1 } : {}));
+      history.push(Object.assign({ m: q.m, ok, t: Date.now() - t0, p: who, k: kind, g: G.id, ts: Date.now(), pt: edHistPt(q) }, unknown ? { u: 1 } : {}));
       if (history.length > 5000) history = history.slice(-5000);
       store.set('xq.history', history);
       if (!ok) addError({ id: G.id + '-' + Date.now().toString(36), m: q.m, q: q.q, gab: !!q.g, y: q.y ? 1 : 0, given: !!given, ns: unknown ? 1 : 0, c: q.c || '', k: kind, p: who, g: G.id, gs: G.subject || '', ts: Date.now() });
@@ -2172,8 +2187,369 @@ if (typeof document !== 'undefined') (function () {
   });
 
   /* ---- Abas e controles ---- */
-  const TABS = ['partida', 'questoes', 'desempenho', 'erros'];
-  function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'erros') { if (rvView.fracos) showFracos(); else showReview(rvView.fila); } }
+  const TABS = ['partida', 'questoes', 'desempenho', 'erros', 'edital'];
+  /* ============ Edital: acompanhamento por ponto ============
+     Cada cartão é ligado a um ponto do edital (regra em edital.json: unidade da trilha, depois palavras do ponto).
+     O desempenho vem da fixação (srs) e do histórico, então vale para flashcards, trilha e xadrez ao mesmo tempo.
+     O que você marca à mão (status, "Estudei hoje", ponto de um cartão) fica no navegador e na conta. */
+  let ED = null, edCol = null, edShown = 'pontos', edId = 'sjp';
+  /* Há mais de um edital (sjp, cd). Cada um tem o seu estado salvo, as suas ligações e a sua seleção;
+     ED, edState e os caches apontam sempre para o edital aberto, e useEd() troca de um para o outro. */
+  const EDS = {}, EDX = {};
+  const edKey = id => id === 'sjp' ? 'xq.edital' : 'xq.edital.' + id;
+  const edDoc = id => id === 'sjp' ? 'estado' : 'estado-' + id;
+  const edLoad = id => {
+    let s = store.get(edKey(id), null); if (!s || typeof s !== 'object') s = {};
+    if (!s.st || typeof s.st !== 'object') s.st = {};
+    if (!s.ov || typeof s.ov !== 'object') s.ov = {};
+    return s;
+  };
+  let edState = edLoad('sjp');
+  let ptCache = new Map(), areaCache = new Map();
+  const ED_STOP = new Set('para como mais sobre entre desde pelo pela pelos pelas seus suas esta este esse essa isso aquele sera deve devem podem pode sendo apos ate cada tambem quando onde qual quais nao sim ainda alem outros outras outro outra todo toda todos todas'.split(' '));
+  const ED_THR = 4, ED_REV = [1, 3, 7], ED_STATUS = ['Não iniciado', 'Estudando', 'Revisar', 'Dominado'];
+  function edStems(s) {
+    s = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/(\d)\.(?=\d)/g, '$1');
+    const out = new Set();
+    for (const t of s.match(/[a-z0-9]+/g) || []) {
+      if (/^\d+$/.test(t)) { if (t.length >= 4 && !/^(19|20)\d\d$/.test(t)) out.add(t); continue; }
+      if (t.length < 4 || ED_STOP.has(t)) continue;
+      out.add(t.slice(0, 6));
+    }
+    return out;
+  }
+  function edArea(m1) {
+    if (areaCache.has(m1)) return areaCache.get(m1);
+    const rs = (ED && ED.map[m1]) || [], out = [];
+    for (const [a, b] of rs) for (let n = a; n <= b; n++) out.push(n);
+    areaCache.set(m1, out); return out;
+  }
+  function edClassify(q) {
+    const m1 = subjectsOf(q.m)[0], mm = /^pgmcwb26-q(\d+)$/.exec(q.t || '');
+    if (mm && ED.qmap[mm[1]]) return ED.qmap[mm[1]][0];
+    const un = ED.units[m1] && ED.units[m1][q.t] || null;
+    if (un && un.length === 1) return un[0];
+    const cands = un || edArea(m1);
+    if (!cands.length) return 0;
+    if (cands.length === 1 && !ED.terms[cands[0]]) return cands[0];
+    const ss = edStems(q.q + ' ' + (q.c || ''));
+    let best = 0, bs = 0;
+    for (const n of cands) { const T = ED.terms[n] || {}; let s = 0; for (const st of ss) if (T[st]) s += T[st]; if (s > bs) { bs = s; best = n; } }
+    return bs >= ED_THR ? best : (un ? un[0] : 0);
+  }
+  function ptOf(q) {
+    if (!ED || !q) return 0;
+    const k = q.id || qkey(q);
+    if (edState.ov[k]) return edState.ov[k];
+    let v = ptCache.get(k); if (v === undefined) { v = edClassify(q); ptCache.set(k, v); }
+    return v;
+  }
+  const edPt = n => ED.pts[n - 1];
+  function edSave() {
+    store.set(edKey(edId), edState);
+    if (edCol) { const doc = { st: edState.st, ov: edState.ov, ts: Date.now() }; if (edState.cy) doc.cy = edState.cy; edCol.doc(edDoc(edId)).set(doc).catch(() => {}); }
+  }
+  function edMerge(d) {
+    if (!d || typeof d !== 'object') return;
+    for (const k in (d.st || {})) { const a = edState.st[k], b = d.st[k]; if (b && typeof b === 'object' && (!a || (b.u || 0) > (a.u || 0))) edState.st[k] = b; }
+    for (const k in (d.ov || {})) if (!edState.ov[k]) edState.ov[k] = d.ov[k];
+    const r = d.cy;
+    if (r && typeof r === 'object' && r.d && typeof r.d === 'object') {
+      const sum = x => Object.values(x.d || {}).reduce((a, b) => a + (+b || 0), 0), m = edCycle();
+      if (r.n > m.n || (r.n === m.n && sum(r) > sum(m))) edState.cy = r;
+    }
+    store.set(edKey(edId), edState); ptCache.clear(); edIdx = null;
+  }
+  let edIdx = null, edIdxKey = '';
+  function useEd(id) {
+    if (id !== edId) {
+      EDX[edId] = { st: edState, pc: ptCache, ac: areaCache, ix: edIdx, ik: edIdxKey, sel: edSel, pick: edPick, lo: edListOpen };
+      const c = EDX[id] || { st: edLoad(id), pc: new Map(), ac: new Map(), ix: null, ik: '', sel: '', pick: 0, lo: false };
+      edState = c.st; ptCache = c.pc; areaCache = c.ac; edIdx = c.ix; edIdxKey = c.ik; edSel = c.sel; edPick = c.pick; edListOpen = c.lo; edId = id;
+    }
+    ED = EDS[id] || null;
+  }
+  function withEd(id, fn) { const prev = edId; useEd(id); try { return fn(); } finally { useEd(prev); } }
+  // O histórico guarda o ponto do edital de SJP (a numeração do histórico é a dele), seja qual for o edital aberto.
+  function edHistPt(q) { return withEd('sjp', () => ptOf(q)); }
+  function edIndex() {
+    const key = lists.length + ':' + lists.reduce((a, l) => a + l.items.length, 0) + ':' + Object.keys(edState.ov).length;
+    if (edIdx && edIdxKey === key) return edIdx;
+    const cards = new Map(), seen = new Set(), none = new Map(); let total = 0, mapped = 0;
+    for (const l of lists) for (const q of l.items) {
+      const id = qkey(q); if (seen.has(id) || flags[id]) continue; seen.add(id); total++;
+      const c = Object.assign({ id }, q), p = ptOf(c);
+      if (p) { mapped++; (cards.get(p) || cards.set(p, []).get(p)).push(c); } else none.set(c.m, (none.get(c.m) || 0) + 1);
+    }
+    edIdxKey = key; return (edIdx = { cards, total, mapped, none });
+  }
+  const edDay = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  const edFmt = d => { const x = new Date(d * 864e5); return String(x.getUTCDate()).padStart(2, '0') + '/' + String(x.getUTCMonth() + 1).padStart(2, '0'); };
+  const pct = x => Math.round(x * 100) + '%';
+  function edMetrics() {
+    const idx = edIndex(), t = today(), t14 = Date.now() - 14 * 864e5, M = new Map();
+    const get = n => M.get(n) || M.set(n, { tot: 0, seen: 0, n: 0, r: 0, due: 0, hc: 0, hx: 0, n14: 0, w14: 0, last: 0 }).get(n);
+    for (const [n, arr] of idx.cards) {
+      const m = get(n); m.tot = arr.length;
+      for (const q of arr) { const r = srs[q.id]; if (r && r.n) { m.seen++; m.n += r.n; m.r += r.r; if (r.s === 1 && r.d <= t) m.due++; if (r.l > m.last) m.last = r.l; } }
+    }
+    for (const e of history) if (e.p === 'w' && e.pt && edId === 'sjp') {
+      const m = get(e.pt); if (e.k === 'card') m.hc++; else m.hx++;
+      if (e.ts >= t14) { m.n14++; if (!e.ok) m.w14++; }
+    }
+    for (const m of M.values()) m.acc = m.n ? Math.min(1, m.r / m.n) : 0;
+    return M;
+  }
+  function edAuto(m) {
+    if (!m || !m.tot) return 'Sem cartões';
+    if (!m.seen) return 'Não iniciado';
+    if (m.due || (m.n >= 5 && m.acc < .7)) return 'Revisar';
+    if (m.n >= 10 && m.acc >= .85 && !m.w14) return 'Dominado';
+    return 'Estudando';
+  }
+  const edStatus = (n, m) => (edState.st[n] && edState.st[n].s) || edAuto(m);
+  const edTag = s => s === 'Dominado' ? 'ok' : s === 'Revisar' ? 'bad' : s === 'Estudando' ? '' : 'dim';
+  function edStudy(n) {
+    const s = edState.st[n] || (edState.st[n] = {}), t = today();
+    s.e = s.e || []; if (s.e[s.e.length - 1] !== t) s.e.push(t); if (s.e.length > 30) s.e.shift();
+    s.u = Date.now(); edSave();
+  }
+  function edDue() {
+    const t = today(), out = [];
+    for (const k in edState.st) {
+      const s = edState.st[k];
+      for (const d of s.e || []) for (const iv of ED_REV) if (d + iv <= t && t - (d + iv) <= 30 && !(s.rv && s.rv[d + ':' + iv])) out.push({ n: +k, d, iv, late: t - (d + iv) });
+    }
+    return out.sort((a, b) => b.late - a.late || a.n - b.n);
+  }
+  function edDone(n, d, iv) { const s = edState.st[n]; (s.rv = s.rv || {})[d + ':' + iv] = today(); s.u = Date.now(); edSave(); }
+  function edTrain(n) {
+    const t = today(), arr = (edIndex().cards.get(n) || []);
+    const prio = q => { const r = srs[q.id]; return !r || !r.n ? 2 : r.s === 1 && r.d <= t ? 0 : r.s === 1 ? 1 : 3; };
+    const picked = arr.map(q => [prio(q), Math.random(), q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 15).map(x => x[2]);
+    if (!picked.length) return;
+    const eid = edId; startFixed(picked, 'Ponto ' + n + ' do edital · ' + edPt(n).t, () => { useEd(eid); edTrain(n); });
+    if (F) { F.edBlock = { id: eid, g: (edGroupOf(n) || {}).g || '', n }; F.againLabel = 'Treinar este ponto de novo'; }
+  }
+  function edWeek() {
+    const t = today(); let cur = ED.plan.find(w => edDay(w.ini) <= t && t <= edDay(w.fim));
+    if (!cur) cur = ED.plan.find(w => edDay(w.ini) > t) || ED.plan[ED.plan.length - 1];
+    return cur;
+  }
+  function edExport(M) {
+    const rows = [['Nº', 'Disciplina', 'Ponto do edital', 'Status', 'Cartões vistos', 'Cartões', '% acertos', 'Última revisão']];
+    for (const p of ED.pts) {
+      const m = M.get(p.n) || { tot: 0, seen: 0, acc: 0, last: 0 };
+      rows.push([p.n, p.g, p.t, edStatus(p.n, m), m.seen, m.tot, m.n ? pct(m.acc) : '', m.last ? edFmt(m.last) : '']);
+    }
+    return rows.map(r => r.join('\t')).join('\n');
+  }
+  function edRow(p, M, wk) {
+    const m = M.get(p.n) || { tot: 0, seen: 0, n: 0, acc: 0, due: 0, w14: 0, n14: 0, hc: 0, hx: 0, last: 0 }, st = edStatus(p.n, m), s = edState.st[p.n] || {};
+    const sel = h('select', { 'aria-label': 'Status do ponto ' + p.n, onchange: ev => { const v = ev.target.value; const x = edState.st[p.n] || (edState.st[p.n] = {}); if (v) x.s = v; else delete x.s; x.u = Date.now(); edSave(); renderEdital(); } },
+      h('option', { value: '' }, 'Automático'), ED_STATUS.map(o => h('option', { value: o }, o)));
+    sel.value = s.s || '';
+    const stats = m.tot ? m.seen + '/' + m.tot + (m.n ? ' · ' + pct(m.acc) : '') + (m.due ? ' · ' + m.due + ' p/ revisar' : '') : '—';
+    const det = m.hc + m.hx ? 'Flashcards: ' + m.hc + ' · Xadrez: ' + m.hx + ' · últimos 14 dias: ' + (m.n14 - m.w14) + ' certas, ' + m.w14 + ' erradas' : '';
+    return h('tr', { class: wk.includes(p.n) ? 'wk' : '' },
+      h('td', { class: 'num' }, p.n),
+      h('td', { class: 'subj', title: p.x }, p.t, det ? h('small', { class: 'note' }, det) : null),
+      h('td', { class: 'num' }, stats),
+      h('td', null, h('span', { class: 'tag ' + edTag(st) }, st), sel),
+      h('td', null, h('div', { class: 'row' },
+        m.tot ? h('button', { type: 'button', class: 'btn small', onclick: () => edTrain(p.n) }, 'Treinar') : null,
+        h('button', { type: 'button', class: 'btn small', title: 'Marca que você estudou o assunto hoje e agenda revisões em 1, 3 e 7 dias', onclick: () => { edStudy(p.n); renderEdital(); } },
+          s.e && s.e[s.e.length - 1] === today() ? 'Estudado hoje ✓' : 'Estudei hoje'))));
+  }
+
+  // Mapa por disciplina: botões coloridos pelo acerto; ao abrir uma disciplina, os pontos do edital em pílulas.
+  const ED_STALE = 14;
+  let edSel = '', edPick = 0, edListOpen = false;
+  const edGroupOf = n => ED.groups.find(g => n >= g.a && n <= g.b);
+  const edClr = (n, r) => !n ? 'cz' : r >= .85 ? 'g2' : r >= .70 ? 'g1' : r >= .55 ? 'y' : 'r';
+  const edStale = (m, t) => !!(m && m.n && m.last && t - m.last >= ED_STALE);
+  function edGo(n) { const g = edGroupOf(n); edSel = g ? g.g : ''; edPick = n; renderEdital(); const el = $('ed-map'); if (el) el.scrollIntoView({ block: 'start' }); }
+  function edTip(p, m, t) {
+    if (!m || !m.tot) return 'Ponto ' + p.n + ' — ' + p.t + '\nSem cartões ligados a este ponto.';
+    return 'Ponto ' + p.n + ' — ' + p.t + '\n' + (m.n ? m.n + (m.n === 1 ? ' resposta' : ' respostas') + ' · ' + pct(m.acc) + ' de acerto' : 'Nenhuma resposta ainda') +
+      '\nCartões vistos: ' + m.seen + ' de ' + m.tot + (m.last ? '\nÚltima resposta: ' + edFmt(m.last) + (edStale(m, t) ? ' (há ' + (t - m.last) + ' dias: vale revisar)' : '') : '');
+  }
+  function edMap(M, st, wk) {
+    const t = today(), E = { n: 0, r: 0, tot: 0 };
+    const mk = (cls, label, sub, tip, stale, onclick, sel) => h('button', { type: 'button', class: 'ed-pill ' + cls + (sel ? ' sel' : ''), title: tip, 'aria-label': tip.replace(/\n/g, '. '), 'aria-pressed': sel ? 'true' : 'false', onclick },
+      h('span', { class: 'pl' }, label), sub ? h('small', null, sub) : null, stale ? h('span', { class: 'bang', 'aria-hidden': 'true' }, '!') : null);
+    const discs = ED.groups.map(g => {
+      const ps = ED.pts.filter(p => p.n >= g.a && p.n <= g.b);
+      let n = 0, r = 0, touched = 0, stale = 0;
+      for (const p of ps) { const m = M.get(p.n); if (m && m.n) { n += m.n; r += m.r; touched++; if (edStale(m, t)) stale++; } }
+      const acc = n ? Math.min(1, r / n) : 0;
+      const tip = g.g + '\n' + (n ? n + ' respostas · ' + pct(acc) + ' de acerto' : 'Nenhuma resposta ainda') + '\n' + touched + ' de ' + ps.length + ' pontos com resposta' + (stale ? '\n' + stale + (stale === 1 ? ' ponto' : ' pontos') + ' sem revisão há ' + ED_STALE + ' dias ou mais' : '');
+      return mk(edClr(n, acc), g.g, (n ? pct(acc) + ' · ' : '') + touched + '/' + ps.length + ' pontos', tip, stale > 0, () => { edSel = edSel === g.g ? '' : g.g; edPick = 0; renderEdital(); }, edSel === g.g);
+    });
+    const out = h('div', { class: 'ed-map', id: 'ed-map' }, h('h3', null, 'Mapa por disciplina'),
+      h('div', { class: 'ed-legend' }, [['g2', '85% ou mais'], ['g1', '70 a 84%'], ['y', '55 a 69%'], ['r', 'abaixo de 55%'], ['cz', 'sem resposta']].map(([c, x]) => h('span', { class: 'lg' }, h('i', { class: 'ed-pill ' + c }), x)),
+        h('span', { class: 'lg' }, h('b', { class: 'bang inl' }, '!'), 'sem revisão há ' + ED_STALE + ' dias ou mais')),
+      h('div', { class: 'ed-discs' }, discs));
+    const g = ED.groups.find(x => x.g === edSel);
+    if (g) {
+      const ps = ED.pts.filter(p => p.n >= g.a && p.n <= g.b);
+      out.append(h('h3', null, g.g + ' · pontos do edital'),
+        h('div', { class: 'ed-pills' }, ps.map(p => { const m = M.get(p.n), acc = m && m.n ? Math.min(1, m.r / m.n) : 0;
+          return mk(edClr(m && m.n, acc), p.n + ' · ' + p.t, m && m.n ? pct(acc) + ' · ' + m.n + (m.n === 1 ? ' resp.' : ' resp.') : (m && m.tot ? 'sem resposta' : 'sem cartões'), edTip(p, m, t), edStale(m, t), () => { edPick = edPick === p.n ? 0 : p.n; renderEdital(); }, edPick === p.n); })));
+    }
+    if (edPick && ED.pts[edPick - 1]) {
+      const p = ED.pts[edPick - 1], m = M.get(p.n) || { tot: 0, seen: 0, n: 0, r: 0, acc: 0, due: 0, w14: 0, n14: 0, hc: 0, hx: 0, last: 0 }, s = edState.st[p.n] || {}, stt = edStatus(p.n, m);
+      const sel = h('select', { 'aria-label': 'Status do ponto ' + p.n, onchange: ev => { const v = ev.target.value; const x = edState.st[p.n] || (edState.st[p.n] = {}); if (v) x.s = v; else delete x.s; x.u = Date.now(); edSave(); renderEdital(); } },
+        h('option', { value: '' }, 'Automático'), ED_STATUS.map(o => h('option', { value: o }, o)));
+      sel.value = s.v || s.s || '';
+      out.append(h('div', { class: 'ed-box ed-det' }, h('h3', null, 'Ponto ' + p.n), h('p', null, h('b', null, p.t)),
+        h('p', { class: 'note' }, edTip(p, M.get(p.n), t).split('\n').slice(1).join(' · ') + (m.hc + m.hx ? ' · Flashcards: ' + m.hc + ' · Xadrez: ' + m.hx : '')),
+        h('div', { class: 'row' }, h('span', { class: 'tag ' + edTag(stt) }, stt), sel,
+          m.tot ? h('button', { type: 'button', class: 'btn small', onclick: () => edTrain(p.n) }, 'Treinar') : null,
+          h('button', { type: 'button', class: 'btn small', onclick: () => { edStudy(p.n); renderEdital(); } }, s.e && s.e[s.e.length - 1] === today() ? 'Estudado hoje ✓' : 'Estudei hoje'))));
+    }
+    return out;
+  }
+  /* ---- Próximo bloco e ciclos do edital ----
+     Um ciclo percorre as disciplinas do edital (os grupos, na ordem). Cada disciplina recebe "q" blocos por ciclo; um bloco é uma
+     sessão de treino de um ponto (edTrain) com ao menos ED_BLOCK_MIN respostas. Cumpridas todas as cotas, começa o ciclo seguinte.
+     O ciclo é de cada edital e só conta blocos: o desempenho das disciplinas vem dos cartões (fixação e histórico), por isso
+     cadastrar, trocar ou apagar editais nunca apaga o que você já estudou. */
+  const ED_QUOTA = 2, ED_BLOCK_MIN = 8, ED_BLOCK_CARDS = 15, ED_RANK = { 'Revisar': 1, 'Não iniciado': 2, 'Estudando': 3, 'Dominado': 4 };
+  function edCycle() {
+    let c = edState.cy; if (!c || typeof c !== 'object') c = edState.cy = { n: 1, t0: Date.now(), q: ED_QUOTA, d: {} };
+    if (!c.d || typeof c.d !== 'object') c.d = {}; if (!(c.q >= 1)) c.q = ED_QUOTA; if (!(c.n >= 1)) c.n = 1;
+    return c;
+  }
+  // Tempo por cartão: a mediana das suas últimas respostas (entre 3 e 120 s); sem histórico suficiente, 30 s.
+  function edMinutes(cards) {
+    const t = history.filter(e => e.p === 'w' && e.t >= 3000 && e.t <= 120000).slice(-300).map(e => e.t).sort((a, b) => a - b);
+    return Math.max(1, Math.round(cards * (t.length >= 20 ? t[t.length >> 1] / 1000 : 30) / 60));
+  }
+  // O ponto mais urgente da disciplina, entre os que têm cartões: vencidos, revisão agendada, ponto da semana, acerto baixo, não iniciado.
+  function edPickPoint(g, M, wkp, dueN, last) {
+    const wk = wkp.pts || [];
+    const score = p => {
+      const m = M.get(p.n), s = edStatus(p.n, m);
+      if (m.due) return [0, -m.due, 'Tem ' + m.due + (m.due === 1 ? ' cartão vencido' : ' cartões vencidos') + ' na fila de fixação.'];
+      if (dueN.has(p.n)) return [1, 0, 'Revisão agendada para este ponto.'];
+      if (wk.includes(p.n) && s !== 'Dominado') return [2, ED_RANK[s] || 5, 'Ponto da semana ' + wkp.w + ' do plano.'];
+      if (s === 'Revisar') return [3, 0, 'Acerto baixo: vale reforçar.'];
+      if (s === 'Não iniciado') return [4, p.n, 'Ainda não iniciado.'];
+      if (s === 'Estudando') return [5, m.last || 0, 'Em estudo: o que você viu há mais tempo vem primeiro.'];
+      return [6, m.last || 0, 'Já dominado: revisão de manutenção.'];
+    };
+    const ranked = ED.pts.filter(p => p.n >= g.a && p.n <= g.b && (M.get(p.n) || {}).tot)
+      .map(p => ({ p, m: M.get(p.n), sc: score(p) })).sort((a, b) => a.sc[0] - b.sc[0] || a.sc[1] - b.sc[1] || a.p.n - b.p.n);
+    return ranked.find(x => x.p.n !== last) || ranked[0] || null;
+  }
+  function edNextBlock(M) {
+    const c = edCycle(), wkp = ED.plan && ED.plan.length ? edWeek() : { pts: [], w: 0 }, dueN = new Set(edDue().map(x => x.n)), rows = [], skipped = [];
+    for (const g of ED.groups) {
+      const pick = edPickPoint(g, M, wkp, dueN, c.lp || 0);
+      if (!pick) { skipped.push(g.g); continue; }
+      const done = c.d[g.g] || 0; rows.push({ g, done, pick, full: done >= c.q });
+    }
+    return { rows, skipped, next: rows.find(x => !x.full) || null };
+  }
+  // Cumpridas todas as cotas, começa o ciclo seguinte.
+  function edTick(M) {
+    const nb = edNextBlock(M); if (!nb.rows.length || nb.next) return false;
+    const c = edCycle(); c.fin = { n: c.n, ts: Date.now() }; c.n++; c.t0 = Date.now(); c.d = {}; edSave();
+    return true;
+  }
+  // Fim de uma sessão de treino do edital: conta o bloco se houve respostas suficientes.
+  function edBlockEnd() {
+    const b = F && F.edBlock; if (!b || b.counted) return; b.counted = true;
+    if (F.n < Math.min(ED_BLOCK_MIN, F.goal || ED_BLOCK_MIN)) return;
+    withEd(b.id, () => { const c = edCycle(); c.d[b.g] = (c.d[b.g] || 0) + 1; c.lp = b.n; edSave(); edTick(edMetrics()); });
+  }
+  function edBlockButtons() {
+    const b = F && F.edBlock; if (!b) return [];
+    let nx = null; withEd(b.id, () => { nx = edNextBlock(edMetrics()).next; });
+    return [nx ? h('button', { type: 'button', class: 'btn primary', onclick: () => { useEd(b.id); edTrain(nx.pick.p.n); } }, 'Próximo bloco: ' + nx.g.g) : null,
+      h('button', { type: 'button', class: 'btn', onclick: () => openEdital(b.id) }, 'Voltar ao edital')].filter(Boolean);
+  }
+  function edNextCard(M) {
+    const c = edCycle(), nb = edNextBlock(M), wrap = h('div', { class: 'ed-next' });
+    wrap.append(h('h3', null, 'Próximo bloco'));
+    if (c.fin && Date.now() - c.fin.ts < 864e5) wrap.append(h('p', { class: 'ed-banner' }, 'Ciclo ' + c.fin.n + ' concluído. Começou o ciclo ' + c.n + '.'));
+    if (!nb.next) { wrap.append(h('p', { class: 'note' }, 'Nenhum ponto deste edital tem cartões ligados ainda. Importe um deck na aba Questões ou use "Estudei hoje" nos pontos da tabela.')); return wrap; }
+    const nx = nb.next, p = nx.pick.p, cards = Math.min(ED_BLOCK_CARDS, nx.pick.m.tot), fullN = nb.rows.filter(x => x.full).length;
+    wrap.append(h('b', { class: 'en-sub' }, nx.g.g),
+      h('p', { class: 'en-meta' }, 'Bloco ' + (nx.done + 1) + ' de ' + c.q + ' · ' + cards + ' cartões · cerca de ' + edMinutes(cards) + ' min'),
+      h('p', null, h('b', null, 'Ponto ' + p.n + ': '), p.t), h('p', { class: 'note' }, nx.pick.sc[2]),
+      h('button', { type: 'button', class: 'btn primary ed-go', id: 'ed-go', onclick: () => edTrain(p.n) }, 'Iniciar estudo'),
+      h('p', { class: 'note' }, 'Ciclo ' + c.n + ' · ' + fullN + ' de ' + nb.rows.length + (nb.rows.length === 1 ? ' disciplina completa' : ' disciplinas completas') + '.'));
+    const seq = h('div', { class: 'ed-seq' });
+    for (const r of nb.rows) {
+      const isNext = r === nx, bar = h('i', null); bar.style.width = Math.round(100 * Math.min(r.done, c.q) / c.q) + '%';
+      seq.append(h('div', { class: 'ed-row' + (isNext ? ' next' : '') + (r.full ? ' full' : '') },
+        h('div', { class: 'er-main' }, h('b', null, r.g.g), h('span', { class: 'tag ' + (r.full ? 'ok' : r.done ? '' : 'dim') }, r.full ? 'Concluído' : r.done ? 'Em andamento' : isNext ? 'Próximo' : 'Pendente')),
+        h('div', { class: 'pbar', 'aria-hidden': 'true' }, bar),
+        h('div', { class: 'er-foot' }, h('small', null, Math.min(r.done, c.q) + ' de ' + c.q + ' blocos · próximo ponto: ' + r.pick.p.n),
+          !isNext && !r.full ? h('button', { type: 'button', class: 'btn small', onclick: () => edTrain(r.pick.p.n) }, 'Estudar agora') : null)));
+    }
+    const q = h('select', { id: 'ed-quota', 'aria-label': 'Blocos por disciplina em cada ciclo', onchange: ev => { edCycle().q = +ev.target.value; edSave(); renderEdital(); } });
+    for (let i = 1; i <= 6; i++) q.append(h('option', { value: String(i), selected: i === c.q ? '' : null }, i + (i === 1 ? ' bloco' : ' blocos') + ' por disciplina'));
+    wrap.append(h('details', { class: 'ed-seqbox' }, h('summary', null, 'Sequência do ciclo'),
+      h('p', { class: 'note' }, 'A ordem é uma sugestão: estude qualquer disciplina pelo botão da linha, e o ciclo conta do mesmo jeito. Um bloco é um treino de ' + ED_BLOCK_CARDS + ' cartões de um ponto, com ao menos ' + ED_BLOCK_MIN + ' respostas.'),
+      seq, q, nb.skipped.length ? h('p', { class: 'note' }, 'Fora do ciclo, por não terem cartões ligados: ' + nb.skipped.join('; ') + '.') : null));
+    return wrap;
+  }
+  let edTimer = null;
+  function renderEdital() {
+    const box = $('edital'), opened = new Set([...box.querySelectorAll('details.ed[open]')].map(d => d.getAttribute('data-g'))); box.textContent = '';
+    clearTimeout(edTimer);
+    box.append(h('div', { class: 'row' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Edital' },
+      [['sjp', 'SJP · Advogado'], ['cd', 'Câmara · Registro e Redação']].map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': edId === id ? 'true' : 'false', onclick: () => { if (edId !== id) { useEd(id); renderEdital(); } } }, lb)))));
+    if (!ED) { box.append(h('p', { class: 'note' }, 'Carregando o edital…')); edTimer = setTimeout(() => { if (!$('panel-edital').hidden) renderEdital(); }, 1500); return; }
+    if (bank !== 'ok') { box.append(h('p', { class: 'note' }, 'Carregando o banco de questões…')); edTimer = setTimeout(() => { if (!$('panel-edital').hidden) renderEdital(); }, 1500); return; }
+    const idx = edIndex(), M = edMetrics(), t = today(), left = edDay(ED.prova) - t, wkp = edWeek(), wk = wkp.pts;
+    const st = new Map(ED.pts.map(p => [p.n, edStatus(p.n, M.get(p.n))]));
+    const cnt = s => [...st.values()].filter(x => x === s).length;
+    box.append(h('div', { class: 'ed-top' }, h('h2', null, ED.nome),
+      h('span', { class: 'tag ' + (left < 30 ? 'bad' : '') }, left > 0 ? 'Prova em ' + left + (left === 1 ? ' dia' : ' dias') : left === 0 ? 'A prova é hoje' : 'Prova realizada')));
+    edTick(M); box.append(edNextCard(M));
+    box.append(h('p', { class: 'note' }, ED.pts.length + ' pontos · ' + cnt('Dominado') + ' dominados · ' + cnt('Revisar') + ' a revisar · ' + cnt('Estudando') + ' em estudo · ' + (cnt('Não iniciado') + cnt('Sem cartões')) + ' sem estudo. '
+      + idx.mapped.toLocaleString('pt-BR') + ' de ' + idx.total.toLocaleString('pt-BR') + ' cartões estão ligados a um ponto (' + pct(idx.total ? idx.mapped / idx.total : 0) + ').'));
+    // Hoje
+    const due = edDue(), dueCards = [...M.entries()].filter(([n, m]) => m.due).sort((a, b) => b[1].due - a[1].due).slice(0, 6);
+    const today_ = h('div', { class: 'ed-box' }, h('h3', null, 'Hoje'),
+      h('p', { class: 'note' }, 'Semana ' + wkp.w + ' de ' + ED.plan.length + ' (' + edFmt(edDay(wkp.ini)) + ' a ' + edFmt(edDay(wkp.fim)) + '): ' + wkp.t + '.'),
+      wk.length ? h('div', { class: 'row' }, wk.map(n => h('button', { type: 'button', class: 'btn small', title: edPt(n).t, onclick: () => edGo(n) }, n + ' · ' + st.get(n)))) : null,
+      due.length ? h('div', null, h('h3', null, 'Revisões agendadas'), h('ul', { class: 'ed-list' }, due.slice(0, 12).map(x => h('li', null,
+        'Ponto ' + x.n + ' (' + edPt(x.n).t.slice(0, 50) + ') · estudado em ' + edFmt(x.d) + ' · revisão de ' + x.iv + (x.iv === 1 ? ' dia' : ' dias') + (x.late ? ' · atrasada ' + x.late + 'd' : ''), ' ',
+        h('button', { type: 'button', class: 'btn small', onclick: () => { edDone(x.n, x.d, x.iv); renderEdital(); } }, 'Feita'))))) : h('p', { class: 'note' }, 'Nenhuma revisão agendada. Use "Estudei hoje" nos pontos que você estudar: o painel marca as revisões de 1, 3 e 7 dias.'),
+      dueCards.length ? h('div', null, h('h3', null, 'Cartões vencidos'), h('div', { class: 'row' }, dueCards.map(([n, m]) => h('button', { type: 'button', class: 'btn small', title: edPt(n).t, onclick: () => edTrain(n) }, 'Ponto ' + n + ': ' + m.due)))) : null,
+      h('h3', null, 'Prazos'), h('ul', { class: 'ed-list' }, ED.dead.map(d => h('li', null, edFmt(edDay(d.d)) + ' · ' + d.t + (edDay(d.d) < t ? ' (passou)' : '')))));
+    box.append(edMap(M, st, wk));
+    box.append(today_);
+    // Pontos por disciplina
+    const groups = ED.groups.map(g => {
+      const ps = ED.pts.filter(p => p.n >= g.a && p.n <= g.b), c = s => ps.filter(p => st.get(p.n) === s).length;
+      const tot = ps.reduce((a, p) => a + ((M.get(p.n) || {}).tot || 0), 0), seen = ps.reduce((a, p) => a + ((M.get(p.n) || {}).seen || 0), 0);
+      const sn = ps.reduce((a, p) => a + ((M.get(p.n) || {}).n || 0), 0), sr = ps.reduce((a, p) => a + ((M.get(p.n) || {}).r || 0), 0);
+      const w = c('Dominado') + .5 * (c('Estudando') + c('Revisar'));
+      return h('details', { class: 'ed', 'data-g': g.g, open: opened.has(g.g) ? '' : false }, h('summary', null, h('b', null, g.g), ' ',
+        h('span', { class: 'bar', role: 'img', 'aria-label': Math.round(100 * w / ps.length) + '% do caminho' }, h('i', { style: 'width:' + Math.round(100 * w / ps.length) + '%' })),
+        h('small', { class: 'note' }, ' ' + c('Dominado') + ' dominados · ' + c('Estudando') + ' estudando · ' + c('Revisar') + ' revisar · ' + ps.length + ' pontos · ' + seen + '/' + tot + ' cartões vistos' + (sn ? ' · ' + pct(Math.min(1, sr / sn)) + ' de acerto' : ''))),
+        h('div', { class: 'scroll-x' }, h('table', { class: 'rank ed' },
+          h('thead', null, h('tr', null, ['Nº', 'Ponto do edital', 'Cartões · acerto', 'Status', ''].map(x => h('th', { scope: 'col' }, x)))),
+          h('tbody', null, ps.map(p => { const r = edRow(p, M, wk); r.firstChild.id = 'edp-' + p.n; return r; })))));
+    });
+    box.append(h('details', { class: 'ed-all', open: edListOpen ? '' : false, ontoggle: ev => { if (ev.target.classList.contains('ed-all')) edListOpen = ev.target.open; } },
+      h('summary', null, h('b', null, 'Lista detalhada (tabela por disciplina)')), h('div', { class: 'ed-groups' }, groups)));
+    if (idx.none.size) box.append(h('p', { class: 'note' }, 'Cartões sem ponto do edital (matérias que o edital não cobre ou sem assunto reconhecido): ' + [...idx.none.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m, n]) => m + ' (' + n.toLocaleString('pt-BR') + ')').join(', ') + '.'));
+    box.append(h('div', { class: 'row' },
+      h('button', { type: 'button', class: 'btn small', onclick: ev => { const txt = edExport(M); const done = () => { ev.target.textContent = 'Copiado: cole na planilha'; }; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt).then(done, () => { prompt('Copie o texto abaixo e cole na planilha:', txt); }) : prompt('Copie o texto abaixo e cole na planilha:', txt)); } }, 'Copiar quadro para a planilha'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => { ptCache.clear(); areaCache.clear(); edIdx = null; renderEdital(); } }, 'Recalcular ligações')));
+    box.append(h('p', { class: 'note' }, 'A ligação entre cartões e pontos é automática (unidade da trilha e palavras do ponto) e pode errar. O status "Automático" usa os cartões: Revisar se há cartão vencido ou acerto abaixo de 70%; Dominado com dez respostas, 85% de acerto e nenhum erro em 14 dias. Escolha um status à mão para sobrepor.'));
+  }
+  function edRegister(id, d) { if (d && Array.isArray(d.pts)) { EDS[id] = d; if (edId === id) ED = d; if (!$('panel-edital').hidden) renderEdital(); } }
+  for (const [id, f] of [['sjp', 'edital.json'], ['cd', 'edital-camara.json']]) fetch(f).then(r => (r.ok ? r.json() : null)).then(d => edRegister(id, d)).catch(() => {});
+
+  function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'edital') renderEdital(); if (name === 'erros') { if (rvView.fracos) showFracos(); else showReview(rvView.fila); } }
   TABS.forEach(t => $('tab-' + t).addEventListener('click', () => showTab(t)));
   $('opt-reforco').checked = !!prefs.reforco;
   $('opt-reforco').addEventListener('change', ev => { prefs.reforco = ev.target.checked; store.set('xq.prefs', prefs); });
@@ -2257,12 +2633,12 @@ if (typeof document !== 'undefined') (function () {
   }
   function setApp(a) {
     voiceStop();
-    app = a; if (a !== 'home') { prefs.app = a; store.set('xq.prefs', prefs); }
+    document.body.classList.remove('edv'); app = a; if (a !== 'home') { prefs.app = a; store.set('xq.prefs', prefs); }
     const study = a !== 'chess', lesson = a === 'trail' && !!F && !!F.lesson;
     document.body.classList.toggle('cards', study); document.body.classList.toggle('home', a === 'home');
-    $('home').hidden = a !== 'home'; $('plan').hidden = a !== 'plan'; $('btn-home').hidden = a === 'home';
+    $('home').hidden = a !== 'home'; $('btn-home').hidden = a === 'home';
     $('deck').hidden = !(a === 'cards' || lesson); $('trail').hidden = !(a === 'trail' && !lesson);
-    $('btn-new').hidden = a === 'home' || a === 'trail' || a === 'plan'; $('btn-new').textContent = a === 'cards' ? 'Nova sessão' : 'Nova partida';
+    $('btn-new').hidden = a === 'home' || a === 'trail'; $('btn-new').textContent = a === 'cards' ? 'Nova sessão' : 'Nova partida';
     if (study) { clearTimeout(aiTimer); closeCut(); }
     applyScenic(); applyScheme();
   }
@@ -2453,7 +2829,7 @@ if (typeof document !== 'undefined') (function () {
       return;
     }
     if (F.lesson) { if (ok) { F.lesson.cleared++; F.lesson.first++; } else F.queue.push(Object.assign({}, q, { rep: true, review: false })); }
-    history.push(Object.assign({ m: q.m, ok, t: Date.now() - F.t0, p: 'w', k: 'card', g: F.id, ts: Date.now() }, unknown ? { u: 1 } : {}));
+    history.push(Object.assign({ m: q.m, ok, t: Date.now() - F.t0, p: 'w', k: 'card', g: F.id, ts: Date.now(), pt: edHistPt(q) }, unknown ? { u: 1 } : {}));
     if (history.length > 5000) history = history.slice(-5000);
     store.set('xq.history', history);
     if (!ok) {
@@ -2488,7 +2864,7 @@ if (typeof document !== 'undefined') (function () {
   }
   function endCards(exhausted) {
     if (!F) return;
-    F.done = true; F.cur = null; F.exhausted = exhausted === true; planTick();
+    F.done = true; F.cur = null; F.exhausted = exhausted === true; edBlockEnd();
     const rate = F.n ? F.ok / F.n : 0;
     buddySay(!F.n ? 'empty' : rate >= .7 ? 'endGood' : rate >= .5 ? 'endMid' : 'endBad');
     renderSummary();
@@ -2503,17 +2879,17 @@ if (typeof document !== 'undefined') (function () {
       F.exhausted && F.n ? h('p', { class: 'note sum-note' }, 'Você viu todos os cartões desta seleção.') : null,
       !F.n ? h('p', { class: 'note sum-note' }, 'Troque a matéria ou o tipo de cartão, ou importe um deck na aba Questões.') : null,
       h('div', { class: 'row' },
-        ...(F.plan ? planButtons() : []),
-        F.n && !F.plan ? h('button', { type: 'button', class: 'btn primary', onclick: () => F.again ? F.again() : startCards(F.decks ? { decks: F.decks, label: F.label } : null) }, F.again ? 'Nova sessão de pontos fracos' : 'Nova sessão igual') : null,
-        F.plan ? null : h('button', { type: 'button', class: F.n ? 'btn' : 'btn primary', onclick: openSetup }, 'Mudar as opções'),
+        ...(F.edBlock ? edBlockButtons() : []),
+        F.n ? h('button', { type: 'button', class: F.edBlock ? 'btn' : 'btn primary', onclick: () => F.again ? F.again() : startCards(F.decks ? { decks: F.decks, label: F.label } : null) }, F.again ? (F.againLabel || 'Nova sessão de pontos fracos') : 'Nova sessão igual') : null,
+        h('button', { type: 'button', class: F.n ? 'btn' : 'btn primary', onclick: openSetup }, 'Mudar as opções'),
         F.bad ? h('button', { type: 'button', class: 'btn', onclick: () => { errView.game = F.id; rvView.fila = false; if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); } showTab('erros'); $('panel-erros').scrollIntoView({ block: 'nearest' }); } }, 'Ver os erros desta sessão') : null)].filter(Boolean));
     $('deck-note').textContent = '';
     paintBuddy(); deckChrome(); topCard();
   }
-  function startCards(scope, ov) {
+  function startCards(scope) {
     const sc = scope && scope.decks ? scope : null;
     setApp('cards');
-    F = { id: 'f' + Date.now().toString(36), subject: ov ? ov.subject : sc ? '' : prefs.subject || '', decks: sc ? sc.decks : null, label: sc ? sc.label : '', src: ov ? ov.src : prefs.cardsSrc || 'atk', goal: ov ? ov.goal : Math.max(0, +prefs.cardsGoal || 0), n: 0, ok: 0, bad: 0, queued: 0, streak: 0, used: [],
+    F = { id: 'f' + Date.now().toString(36), subject: sc ? '' : prefs.subject || '', decks: sc ? sc.decks : null, label: sc ? sc.label : '', src: prefs.cardsSrc || 'atk', goal: Math.max(0, +prefs.cardsGoal || 0), n: 0, ok: 0, bad: 0, queued: 0, streak: 0, used: [],
       buddyId: CAST.some(c => c.id === prefs.buddy) ? prefs.buddy : pick(CAST).id, cur: null, phase: 'q', last: null, done: false, line: '' };
     raining = Math.random() < RAIN_CHANCE; applyScheme();
     closeVeil(); paintBuddy(); buddySay('start'); nextCard(true); renderLog(); if (!$('panel-desempenho').hidden) renderPerf();
@@ -2686,7 +3062,7 @@ if (typeof document !== 'undefined') (function () {
       if (old) old.ok = Math.max(old.ok || 0, L.first);          // lição concluída refeita: fica o melhor resultado
       else list.push({ c: L.cardIds, ts: Date.now(), ok: L.first, n: L.total });
     }
-    trailState.xp = (trailState.xp || 0) + xp; trailState.days[t] = (trailState.days[t] || 0) + xp; saveTrail(); planTick();
+    trailState.xp = (trailState.xp || 0) + xp; trailState.days[t] = (trailState.days[t] || 0) + xp; saveTrail();
     const rate = L.first / L.total; buddySay(rate >= .7 ? 'endGood' : rate >= .5 ? 'endMid' : 'endBad');
     const tr = buildTrail(L.subject), ui = tr ? tr.units.findIndex(u => u.id === L.unit) : -1; let next = null;
     // Próxima lição: a primeira ainda não concluída, desta unidade em diante.
@@ -2699,9 +3075,8 @@ if (typeof document !== 'undefined') (function () {
       h('p', { class: 'note sum-note' }, F.queued ? F.queued + (F.queued === 1 ? ' cartão entrou na fila de fixação e volta amanhã, na revisão da unidade.' : ' cartões entraram na fila de fixação e voltam amanhã, na revisão da unidade.') : 'Nenhum cartão entrou na fila de fixação nesta lição.'),
       todayXp >= DAILY_XP && todayXp - xp < DAILY_XP ? h('p', { class: 'note sum-note' }, h('b', null, 'Meta do dia batida.')) : null,
       h('div', { class: 'row' },
-        ...(F.plan ? planButtons() : []),
-        next && !F.plan ? h('button', { type: 'button', class: 'btn primary', onclick: () => startLesson(next[0], next[1], L.subject) }, 'Próxima lição') : null,
-        F.plan ? null : h('button', { type: 'button', class: next ? 'btn' : 'btn primary', onclick: () => openTrail() }, 'Voltar à trilha'),
+        next ? h('button', { type: 'button', class: 'btn primary', onclick: () => startLesson(next[0], next[1], L.subject) }, 'Próxima lição') : null,
+        h('button', { type: 'button', class: next ? 'btn' : 'btn primary', onclick: () => openTrail() }, 'Voltar à trilha'),
         F.bad ? h('button', { type: 'button', class: 'btn', onclick: () => { errView.game = F.id; rvView.fila = false; if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); } showTab('erros'); $('panel-erros').scrollIntoView({ block: 'nearest' }); } }, 'Ver os erros desta lição') : null)].filter(Boolean));
     $('deck-note').textContent = ''; paintBuddy(); deckChrome(); renderLog(); topCard();
   }
@@ -2799,10 +3174,16 @@ if (typeof document !== 'undefined') (function () {
     grid.append(
       card('trail', 'Trilha de estudos', 'Lições curtas em sequência, matéria por matéria. O que você erra volta até acertar.', trailStat, () => openTrail()),
       card('chess', 'StudyChess', 'Xadrez em que cada captura vale uma questão: acerte para ficar com a peça ou para salvar a sua.', liveGame ? 'Partida em andamento' : '', () => openSetup('chess')),
-      card('cards', 'Flashcards', 'Revisão direta dos cartões, por matéria, com a fila de fixação.', liveCards ? 'Sessão em andamento' : due ? due + (due === 1 ? ' cartão na fila para hoje' : ' cartões na fila para hoje') : '', () => openSetup('cards')),
-      card('plan', 'Plano de estudos', 'Cadastre o edital e o app diz qual é o próximo bloco, em ciclos por disciplina.', planStat(), () => openPlan()));
+      card('cards', 'Flashcards', 'Revisão direta dos cartões, por matéria, com a fila de fixação.', liveCards ? 'Sessão em andamento' : due ? due + (due === 1 ? ' cartão na fila para hoje' : ' cartões na fila para hoje') : '', () => openSetup('cards')));
+    extra.append(h('button', { type: 'button', class: 'btn', onclick: () => openEdital('sjp') }, 'Edital · SJP'),
+      h('button', { type: 'button', class: 'btn', onclick: () => openEdital('cd') }, 'Edital · Câmara'));
     const fresh = recentLists();
     if (fresh.length) extra.append(h('button', { type: 'button', class: 'btn fresh', onclick: openNewStuff }, 'New Stuff'), h('span', null, fresh.length + (fresh.length === 1 ? ' deck adicionado' : ' decks adicionados') + ' nos últimos ' + NEW_DAYS + ' dias'));
+  }
+  function openEdital(id) {
+    if (id) useEd(id);
+    setApp('home'); $('home').hidden = true; $('btn-home').hidden = false;
+    document.body.classList.add('edv'); showTab('edital'); window.scrollTo(0, 0);
   }
   function goHome() {
     setupOpen = false; closeVeil(); if (F && F.lesson) F = null;
@@ -3083,192 +3464,6 @@ if (typeof document !== 'undefined') (function () {
   $('rv-erros').addEventListener('click', () => showReview(false));
   $('fila-filter').addEventListener('change', renderFila);
 
-  /* ---- Plano de estudos: editais, ciclos e o próximo bloco ----
-     O edital é só a lista das disciplinas, na ordem do ciclo. O progresso NÃO fica nele: vem do que você respondeu (histórico)
-     e das lições da trilha, por disciplina. Por isso criar, trocar ou apagar editais nunca apaga progresso, e a mesma
-     disciplina vale em todos os editais. Um bloco é BLOCK_CARDS respostas de primeira numa disciplina; a cota é de quantos
-     blocos cada disciplina recebe por ciclo. Fechadas todas as cotas, começa o ciclo seguinte. */
-  const BLOCK_CARDS = 8, PLAN_QUOTA = 3;
-  let plan = store.get('xq.plan', null);
-  if (!plan || typeof plan !== 'object' || !plan.eds || typeof plan.eds !== 'object' || Array.isArray(plan.eds)) plan = { eds: {}, cur: '', ts: 0 };
-  let planEdit = null;
-  function planPush() { if (trailCol && Object.keys(plan.eds).length) trailCol.doc('plano').set(plan).catch(() => { /* fica só no navegador até a próxima tentativa */ }); }
-  function planSave() { plan.ts = Date.now(); store.set('xq.plan', plan); planPush(); }
-  // Junta o plano da conta com o do navegador: vale, em cada edital, o que foi mexido por último.
-  function planMerge(v) {
-    if (!v || typeof v !== 'object' || !v.eds || typeof v.eds !== 'object') return;
-    for (const id in v.eds) { const r = v.eds[id], m = plan.eds[id]; if (r && typeof r === 'object' && Array.isArray(r.subs) && (!m || (r.ts || 0) > (m.ts || 0))) plan.eds[id] = r; }
-    if ((v.ts || 0) > (plan.ts || 0) && v.cur && plan.eds[v.cur] && !plan.eds[v.cur].del) plan.cur = v.cur;
-    store.set('xq.plan', plan);
-  }
-  const planEds = () => Object.values(plan.eds).filter(e => e && !e.del && Array.isArray(e.subs)).sort((a, b) => (a.created || 0) - (b.created || 0));
-  const planCur = () => { const l = planEds(); return l.find(e => e.id === plan.cur) || l[0] || null; };
-  const planModeCache = new Map();
-  // 'trail': a disciplina tem trilha; 'cards': só há cartões; 'custom': sem material no app (você marca os blocos à mão).
-  function planMode(name) {
-    if (trails.some(t => t.subject === name)) return 'trail';
-    if (bank === 'loading') return 'cards';
-    const k = name + '|' + lists.length; if (!planModeCache.has(k)) planModeCache.set(k, cardPoolFor(name, 'both', null).length ? 'cards' : 'custom');
-    return planModeCache.get(k);
-  }
-  function planDone(ed, name) {
-    if (planMode(name) === 'custom') return (ed.cyc.man && ed.cyc.man[name]) || 0;
-    let n = 0; for (const e of history) if (e.p === 'w' && (e.ts || 0) >= ed.cyc.t0 && subjectsOf(e.m).includes(name)) n++;
-    return Math.floor(n / BLOCK_CARDS);
-  }
-  function planGeneral(name) {
-    const mode = planMode(name);
-    if (mode === 'trail') { const tr = buildTrail(name), all = tr ? tr.units.flatMap(u => u.lessons) : []; return all.length ? all.filter(l => l.done).length + ' de ' + all.length + ' lições da trilha' : 'trilha sem lições'; }
-    if (mode === 'cards') { const pool = cardPoolFor(name, 'both', null); return pool.filter(q => srs[q.id] && srs[q.id].n > 0).length + ' de ' + pool.length + ' cartões já vistos'; }
-    return 'sem material no app';
-  }
-  function planState(ed) {
-    const subs = ed.subs.map(s => ({ n: s.n, mode: planMode(s.n), done: planDone(ed, s.n) }));
-    return { subs, next: subs.find(s => s.done < ed.quota) || null };
-  }
-  // Fechadas todas as cotas, começa o ciclo seguinte (e a contagem volta a zero).
-  function planTick(ed) {
-    ed = ed || planCur(); if (!ed || !ed.subs.length || bank === 'loading') return false;
-    if (!planState(ed).subs.every(s => s.done >= ed.quota)) return false;
-    ed.last = { n: ed.cyc.n, ts: Date.now() }; ed.cyc = { n: ed.cyc.n + 1, t0: Date.now(), man: {} }; ed.ts = Date.now(); planSave();
-    return true;
-  }
-  // Tempo por cartão: a mediana das suas últimas respostas (entre 3 e 120 s); sem histórico, 30 s.
-  function planSecPerCard() {
-    const t = history.filter(e => e.p === 'w' && e.t >= 3000 && e.t <= 120000).slice(-300).map(e => e.t).sort((a, b) => a - b);
-    return t.length >= 20 ? t[t.length >> 1] / 1000 : 30;
-  }
-  function planBlock(name) {
-    const mode = planMode(name), minOf = n => Math.max(1, Math.round(n * planSecPerCard() / 60));
-    if (mode === 'trail') {
-      const tr = buildTrail(name);
-      for (const u of (tr ? tr.units : [])) { const l = u.lessons.find(x => !x.done); if (l) return { les: l, unit: u, cards: l.cards.length, min: minOf(l.cards.length), what: u.name + ' · ' + l.title }; }
-      return { cards: BLOCK_CARDS, min: minOf(BLOCK_CARDS), what: 'Você já fez todas as lições da trilha: o bloco é de revisão, com os cartões vencidos primeiro.' };
-    }
-    if (mode === 'cards') return { cards: BLOCK_CARDS, min: minOf(BLOCK_CARDS), what: 'Cartões desta disciplina, com os vencidos da fila de fixação primeiro.' };
-    return { cards: 0, min: 0, what: 'Esta disciplina não tem material no app. Estude por fora e marque o bloco aqui.' };
-  }
-  function planStart(name) {
-    const ed = planCur(); if (!ed) return;
-    const mode = planMode(name); if (mode === 'custom') return;
-    const b = mode === 'trail' ? planBlock(name) : null;
-    if (b && b.les) startLesson(b.les, b.unit, name); else startCards(null, { subject: name, src: 'both', goal: BLOCK_CARDS });
-    if (F) F.plan = { ed: ed.id, sub: name };
-  }
-  // Fim de lição ou de sessão que veio do plano: segue para o próximo bloco ou volta ao plano.
-  function planButtons() {
-    const ed = planCur(); if (!ed || !F || !F.plan) return [];
-    planTick(ed); const nx = planState(ed).next;
-    return [nx && nx.mode !== 'custom' ? h('button', { type: 'button', class: 'btn primary', onclick: () => planStart(nx.n) }, 'Próximo bloco: ' + nx.n.replace(/^Direito /, '')) : null,
-      h('button', { type: 'button', class: 'btn', onclick: openPlan }, 'Voltar ao plano')].filter(Boolean);
-  }
-  function planStat() {
-    if (bank === 'loading') return 'Carregando…';
-    const ed = planCur(); if (!ed) return 'Cadastre seu primeiro edital';
-    const st = planState(ed); return ed.name + ' · ciclo ' + ed.cyc.n + (st.next ? ' · próximo: ' + st.next.n.replace(/^Direito /, '') : '');
-  }
-  function openPlan() {
-    if (F && F.lesson) F = null;
-    setupOpen = false; closeVeil(); planEdit = null; setApp('plan'); renderPlan(); window.scrollTo(0, 0);
-  }
-  function renderPlan() {
-    const box = $('plan-body'), sel = $('plan-ed'), eds = planEds();
-    $('chip-subject').textContent = 'Plano de estudos'; box.textContent = '';
-    $('plan-top').hidden = !eds.length || !!planEdit;
-    if (planEdit) return renderPlanEdit(box);
-    if (!eds.length) {
-      box.append(h('div', { class: 'plan-card' }, h('h2', null, 'Plano de estudos'),
-        h('p', null, 'Cadastre um edital: a lista das disciplinas que você vai estudar. O plano as percorre em ciclos, em blocos curtos, e mostra sempre qual é o próximo.'),
-        h('p', { class: 'note' }, 'O seu progresso fica em cada disciplina, e não no edital. Você pode cadastrar quantos editais quiser, e apagá-los, sem perder nada do que já estudou.'),
-        h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', onclick: () => planOpenEdit(null) }, 'Cadastrar edital'))));
-      return;
-    }
-    const ed = planCur(); plan.cur = ed.id;
-    sel.textContent = ''; for (const e of eds) sel.append(h('option', { value: e.id, selected: e.id === ed.id ? '' : null }, e.name));
-    planTick(ed);
-    const st = planState(ed), nx = st.next, N = st.subs.length;
-    const fullN = st.subs.filter(s => s.done >= ed.quota).length, blocks = st.subs.reduce((a, s) => a + Math.min(s.done, ed.quota), 0);
-    if (ed.last && Date.now() - ed.last.ts < 864e5) box.append(h('p', { class: 'plan-banner' }, 'Ciclo ' + ed.last.n + ' concluído. Começou o ciclo ' + ed.cyc.n + '.'));
-    if (nx) {
-      const b = planBlock(nx.n);
-      box.append(h('div', { class: 'plan-next' }, h('h2', null, 'Próximo bloco'),
-        h('b', { class: 'pn-sub' }, nx.n),
-        h('p', { class: 'pn-meta' }, 'Bloco ' + (nx.done + 1) + ' de ' + ed.quota + (b.cards ? ' · ' + b.cards + ' cartões · cerca de ' + b.min + ' min' : '')),
-        h('p', { class: 'note' }, b.what),
-        nx.mode === 'custom'
-          ? h('button', { type: 'button', class: 'btn primary plan-go', onclick: () => { ed.cyc.man = ed.cyc.man || {}; ed.cyc.man[nx.n] = (ed.cyc.man[nx.n] || 0) + 1; ed.ts = Date.now(); planSave(); planTick(ed); renderPlan(); } }, 'Marcar bloco como estudado')
-          : h('button', { type: 'button', class: 'btn primary plan-go', id: 'plan-go', onclick: () => planStart(nx.n) }, 'Iniciar estudo')));
-    }
-    box.append(h('div', { class: 'fila-sum fracos-sum' },
-      h('div', null, h('b', null, 'Ciclo ' + ed.cyc.n), h('span', null, 'ciclo atual')),
-      h('div', null, h('b', null, fullN + '/' + N), h('span', null, 'disciplinas completas')),
-      h('div', null, h('b', null, blocks + '/' + (N * ed.quota)), h('span', null, 'blocos do ciclo'))));
-    const seq = h('div', { class: 'plan-seq' });
-    for (const s of st.subs) {
-      const full = s.done >= ed.quota, isNext = !!nx && nx.n === s.n, bar = h('i', null);
-      bar.style.width = Math.round(100 * Math.min(s.done, ed.quota) / ed.quota) + '%';
-      seq.append(h('div', { class: 'plan-row' + (isNext ? ' next' : '') + (full ? ' full' : '') },
-        h('div', { class: 'pr-main' }, h('b', null, s.n), h('span', { class: 'tag ' + (full ? 'ok' : s.done ? '' : 'dim') }, full ? 'Concluído' : s.done ? 'Em andamento' : isNext ? 'Próximo' : 'Pendente')),
-        h('div', { class: 'pbar', 'aria-hidden': 'true' }, bar),
-        h('div', { class: 'pr-foot' }, h('small', null, Math.min(s.done, ed.quota) + ' de ' + ed.quota + ' blocos · ' + planGeneral(s.n)),
-          s.mode !== 'custom' && !isNext && !full ? h('button', { type: 'button', class: 'btn small', onclick: () => planStart(s.n) }, 'Estudar agora') : null)));
-    }
-    box.append(h('div', { class: 'plan-card' }, h('h2', null, 'Sequência de estudo'), h('p', { class: 'note' }, 'A ordem é uma sugestão: estude qualquer disciplina pelo botão da linha, e o ciclo conta do mesmo jeito.'), seq));
-  }
-  function planOpenEdit(ed) {
-    planEdit = ed ? { id: ed.id, name: ed.name, quota: ed.quota, subs: ed.subs.map(s => Object.assign({}, s)) } : { id: '', name: '', quota: PLAN_QUOTA, subs: [] };
-    renderPlan(); window.scrollTo(0, 0);
-  }
-  function renderPlanEdit(box) {
-    const E = planEdit, cnt = new Map(subjectCounts().map(c => [c.name, c.atk + c.def]));
-    const nf = v => v.toLocaleString('pt-BR');
-    const nameIn = h('input', { type: 'text', id: 'pe-name', maxlength: '60', placeholder: 'Ex.: Procurador Municipal de Curitiba', value: E.name });
-    nameIn.addEventListener('input', () => { E.name = nameIn.value; });
-    const quotaSel = h('select', { id: 'pe-quota' }); for (let i = 1; i <= 6; i++) quotaSel.append(h('option', { value: String(i), selected: i === E.quota ? '' : null }, i + (i === 1 ? ' bloco' : ' blocos')));
-    quotaSel.addEventListener('change', () => { E.quota = +quotaSel.value; });
-    const list = h('div', { class: 'pe-list' });
-    E.subs.forEach((s, i) => list.append(h('div', { class: 'pe-item' }, h('span', null, s.n, s.c ? h('small', null, ' · sem material no app') : null),
-      h('span', { class: 'pe-btns' },
-        h('button', { type: 'button', class: 'btn small', 'aria-label': 'Subir ' + s.n, disabled: i === 0 ? '' : null, onclick: () => { E.subs.splice(i - 1, 0, E.subs.splice(i, 1)[0]); renderPlan(); } }, '↑'),
-        h('button', { type: 'button', class: 'btn small', 'aria-label': 'Descer ' + s.n, disabled: i === E.subs.length - 1 ? '' : null, onclick: () => { E.subs.splice(i + 1, 0, E.subs.splice(i, 1)[0]); renderPlan(); } }, '↓'),
-        h('button', { type: 'button', class: 'btn small', 'aria-label': 'Tirar ' + s.n, onclick: () => { E.subs.splice(i, 1); renderPlan(); } }, '✕')))));
-    if (!E.subs.length) list.append(h('p', { class: 'note' }, 'Nenhuma disciplina ainda. Adicione abaixo, na ordem em que o ciclo deve percorrê-las.'));
-    const have = new Set(E.subs.map(s => s.n)), avail = [...cnt.keys()].filter(n => !have.has(n)).sort((a, b) => a.localeCompare(b));
-    const addSel = h('select', { id: 'pe-add' }, h('option', { value: '' }, 'Escolher disciplina que já tem material…'),
-      avail.map(n => h('option', { value: n }, n + ' · ' + nf(cnt.get(n)) + ' cartões' + (trails.some(t => t.subject === n) ? ' · trilha' : ''))));
-    const own = h('input', { type: 'text', id: 'pe-own', maxlength: '60', placeholder: 'Outra disciplina (sem material no app)' });
-    const addSubj = (n, c) => { n = n.trim(); if (n && !E.subs.some(s => s.n.toLowerCase() === n.toLowerCase())) E.subs.push(c ? { n, c: 1 } : { n }); renderPlan(); };
-    const msg = h('p', { class: 'note', id: 'pe-msg', role: 'alert' });
-    let delArmed = false;
-    box.append(h('div', { class: 'plan-card' }, h('h2', null, E.id ? 'Editar edital' : 'Novo edital'),
-      h('label', { class: 'field', for: 'pe-name' }, 'Nome do edital', nameIn),
-      h('label', { class: 'field', for: 'pe-quota' }, 'Blocos por disciplina em cada ciclo', quotaSel),
-      h('p', { class: 'note' }, 'Um bloco é uma lição da trilha ou ' + BLOCK_CARDS + ' cartões, em torno de poucos minutos. Cumpridos os blocos de todas as disciplinas, começa o próximo ciclo.'),
-      h('h3', null, 'Disciplinas, na ordem do ciclo'), list,
-      h('label', { class: 'field', for: 'pe-add' }, 'Adicionar', addSel),
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { if (addSel.value) addSubj(addSel.value, false); } }, 'Adicionar disciplina')),
-      h('label', { class: 'field', for: 'pe-own' }, 'Ou digite o nome', own),
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => addSubj(own.value, true) }, 'Adicionar sem material')),
-      msg,
-      h('div', { class: 'row' },
-        h('button', { type: 'button', class: 'btn primary', id: 'pe-save', onclick: () => {
-          const name = E.name.trim(); if (!name) { msg.textContent = 'Dê um nome ao edital.'; nameIn.focus(); return; }
-          if (!E.subs.length) { msg.textContent = 'Adicione ao menos uma disciplina.'; return; }
-          const now = Date.now(), cur = E.id && plan.eds[E.id];
-          const ed = cur || { id: 'e' + now.toString(36), created: now, cyc: { n: 1, t0: now, man: {} } };
-          ed.name = name; ed.quota = E.quota; ed.subs = E.subs.map(s => Object.assign({}, s)); ed.ts = now; delete ed.del;
-          plan.eds[ed.id] = ed; plan.cur = ed.id; planSave(); planEdit = null; renderPlan();
-        } }, 'Salvar edital'),
-        h('button', { type: 'button', class: 'btn', onclick: () => { planEdit = null; renderPlan(); } }, 'Cancelar'),
-        E.id ? h('button', { type: 'button', class: 'btn', id: 'pe-del', onclick: ev => {
-          if (!delArmed) { delArmed = true; ev.target.textContent = 'Confirmar: apagar este edital'; msg.textContent = 'O seu progresso nas disciplinas não é apagado: só a lista deste edital.'; setTimeout(() => { delArmed = false; ev.target.textContent = 'Apagar edital'; }, 5000); return; }
-          const ed = plan.eds[E.id]; if (ed) { ed.del = 1; ed.ts = Date.now(); } plan.cur = ''; planSave(); planEdit = null; renderPlan();
-        } }, 'Apagar edital') : null)));
-  }
-  $('plan-ed').addEventListener('change', ev => { plan.cur = ev.target.value; planSave(); renderPlan(); });
-  $('plan-new').addEventListener('click', () => planOpenEdit(null));
-  $('plan-edit').addEventListener('click', () => { const ed = planCur(); if (ed) planOpenEdit(ed); });
-
   /* ---- Caderno de erros: guardado na conta (db) e, como reserva, no navegador ---- */
   let errors = store.get('xq.errors', []); if (!Array.isArray(errors)) errors = [];
   /* Exclusões ficam registradas (lápides) no navegador e na conta; sem isso, o que era removido voltava na sincronização seguinte. */
@@ -3301,7 +3496,9 @@ if (typeof document !== 'undefined') (function () {
       cloudCol = db.doc('data/users/' + uid + '/caderno').collection('erros');
       srsCol = db.doc('data/users/' + uid + '/caderno').collection('srs'); loadSrsCloud();
       trailCol = db.doc('data/users/' + uid + '/caderno').collection('trilha');
-      trailCol.get().then(snap => { for (const d of snap.docs) { if (d.id === 'estado') mergeTrail(d.data()); else if (d.id === 'plano') planMerge(d.data()); } saveTrail(); planPush(); if (app === 'plan' && !planEdit) renderPlan(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); }).catch(() => {});
+      edCol = db.doc('data/users/' + uid + '/caderno').collection('edital');
+      edCol.get().then(snap => { for (const d of snap.docs) { if (d.id === 'estado') withEd('sjp', () => edMerge(d.data())); else if (d.id === 'estado-cd') withEd('cd', () => edMerge(d.data())); } withEd('sjp', edSave); withEd('cd', edSave); if (!$('panel-edital').hidden) renderEdital(); }).catch(() => {});
+      trailCol.get().then(snap => { for (const d of snap.docs) if (d.id === 'estado') mergeTrail(d.data()); saveTrail(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); }).catch(() => {});
       flagCol = db.doc('data/users/' + uid + '/caderno').collection('sinalizadas');
       flagCol.get().then(snap => {
         const remote = new Set();
@@ -3369,15 +3566,15 @@ if (typeof document !== 'undefined') (function () {
   rebuildLists();
   fetch('questoes.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => { builtin = Array.isArray(d.lists) ? d.lists : []; trails = Array.isArray(d.trails) ? d.trails : []; bank = 'ok'; })
+    .then(() => fetch('questoes-extra.json').then(r => (r.ok ? r.json() : null)).then(x => { if (x && Array.isArray(x.lists)) builtin = builtin.concat(x.lists.filter(l => !builtin.some(b => b.id === l.id))); }).catch(() => { /* lista extra opcional */ }))
     .catch(() => { bank = 'fail'; })
-    .then(() => { rebuildLists(); srsAliases(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'plan' && !planEdit) renderPlan(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); });
+    .then(() => { rebuildLists(); srsAliases(); if (G) { renderLists(); renderStatus(); } if (setupOpen) fillSubjects(); if (F && F.waiting) { F.waiting = false; nextCard(true); } if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); });
   function start(data) {
     if (data && data.G && data.G.st) {
       G = data.G; G.thinking = false; G.sel = -1; G.defTries = 0; G.defSubj = []; G.capTries = {}; closeVeil(); paintRival(false); clearHype(); if (G.mode === 'ai' && G.hyped) showScene(Number(G.hyped));
       if (!G.over && G.mode === 'ai' && G.st.turn === 'b') afterTurn(legalMoves(G.st), inCheck(G.st)); else renderAll();
       if (data.app === 'cards' && data.F && data.F.id) { F = data.F; setApp('cards'); paintBuddy(); if (F.done || !F.cur) renderSummary(); else renderCard(); renderLog(); }
       else if (data.app === 'trail') { if (data.F && data.F.lesson && !data.F.done && data.F.cur) { F = data.F; setApp('trail'); paintBuddy(); renderCard(); renderLog(); } else openTrail(false); }
-      else if (data.app === 'plan') openPlan();
       else if (data.app === 'home') goHome();
     } else { newGame(true); goHome(); }
     renderErrs(); renderFila(); initCloud().then(() => { if (!srsCol) { srsReady = true; srsAliases(); } });
@@ -3387,3 +3584,4 @@ if (typeof document !== 'undefined') (function () {
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 })();
 </script>
+
