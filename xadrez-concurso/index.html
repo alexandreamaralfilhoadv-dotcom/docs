@@ -300,6 +300,23 @@ details.ed-all > summary { cursor: pointer; padding: 10px 12px; }
 details.ed-all > .ed-groups { padding: 10px; }
 body.home.edv .book { display: block; }
 body.home.edv .tabs { display: none; }
+.bs-top { display: flex; gap: 8px; }
+.bs-top input { flex: 1; min-height: 46px; font: inherit; font-size: 16px; padding: 8px 12px; background: var(--field); color: var(--ink); border: 3px solid var(--frame); border-radius: 4px; min-width: 0; }
+.bs-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.bs-filters .field { flex: 1 1 140px; }
+.bs-chk2 { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
+.bs-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 6px; }
+.bs-bar label { font-size: 13px; font-weight: 700; display: flex; gap: 6px; align-items: center; }
+.bs-bar select { font: inherit; font-size: 14px; min-height: 38px; background: var(--field); color: var(--ink); border: 2px solid var(--frame); border-radius: 4px; }
+.bs-bar .btn.primary { flex: 1 1 100%; min-height: 52px; font-size: 18px; }
+.bs-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bs-item { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--line); border-radius: 6px; padding: 8px 10px; background: var(--surface); }
+.bs-chk { padding-top: 2px; } .bs-chk input { width: 22px; height: 22px; }
+.bs-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.bs-body p { margin: 0; }
+.bs-q { font-size: 14.5px; line-height: 1.4; }
+.bs-meta small { color: var(--muted); font-size: 12px; }
+.bs-item mark { background: var(--gold); color: #1b1535; padding: 0 2px; border-radius: 2px; }
 body.home.edv #btn-menu { display: none; }
 .panel { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
 .ed-next { border: 3px solid var(--frame); border-top: 10px solid var(--accent); border-radius: 6px; background: var(--surface); box-shadow: 5px 5px 0 var(--gold); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -799,6 +816,7 @@ body.home .book, body.home .controls .chip, body.home #btn-menu, body.home #btn-
         <button class="tab" role="tab" id="tab-desempenho" aria-controls="panel-desempenho" aria-selected="false" type="button">Desempenho</button>
         <button class="tab" role="tab" id="tab-erros" aria-controls="panel-erros" aria-selected="false" type="button">Revisão</button>
         <button class="tab" role="tab" id="tab-edital" aria-controls="panel-edital" aria-selected="false" type="button">Edital</button>
+        <button class="tab" role="tab" id="tab-busca" aria-controls="panel-busca" aria-selected="false" type="button">Busca</button>
       </div>
 
       <div class="panel" id="panel-partida" role="tabpanel" aria-labelledby="tab-partida">
@@ -955,6 +973,21 @@ Direito Penal;O crime é doloso quando o agente quis o resultado.;C;Art. 18, I, 
 
       <div class="panel" id="panel-edital" role="tabpanel" aria-labelledby="tab-edital" hidden>
         <div id="edital" class="block"></div>
+      </div>
+
+      <div class="panel" id="panel-busca" role="tabpanel" aria-labelledby="tab-busca" hidden>
+        <div class="block">
+          <h2>Buscar cartões</h2>
+          <div class="bs-top"><input type="search" id="bs-q" placeholder="Ex.: desapropriação · ato administrativo · &quot;prazo em dobro&quot;" aria-label="Palavras-chave" autocomplete="off" enterkeyhint="search"><button type="button" class="btn small" id="bs-clear">Limpar</button></div>
+          <p class="note">Várias palavras: o cartão precisa ter todas. Use <b>ou</b> entre elas para aceitar qualquer uma, e aspas para uma frase.</p>
+          <div class="bs-filters">
+            <label class="field">Matéria<select id="bs-subj"><option value="">Todas as matérias</option></select></label>
+            <label class="field">Gabarito<select id="bs-g"><option value="">Certo e Errado</option><option value="c">Só Certo</option><option value="e">Só Errado</option></select></label>
+            <label class="field">Seu histórico<select id="bs-st"><option value="">Todos</option><option value="errei">Já errei</option><option value="novo">Nunca vi</option><option value="vencido">Na fila de hoje</option></select></label>
+          </div>
+          <label class="bs-chk2"><input type="checkbox" id="bs-c" checked> Procurar também nas justificativas</label>
+          <div id="bs-out" aria-live="polite"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -2187,7 +2220,7 @@ if (typeof document !== 'undefined') (function () {
   });
 
   /* ---- Abas e controles ---- */
-  const TABS = ['partida', 'questoes', 'desempenho', 'erros', 'edital'];
+  const TABS = ['partida', 'questoes', 'desempenho', 'erros', 'edital', 'busca'];
   /* ============ Edital: acompanhamento por ponto ============
      Cada cartão é ligado a um ponto do edital (regra em edital.json: unidade da trilha, depois palavras do ponto).
      O desempenho vem da fixação (srs) e do histórico, então vale para flashcards, trilha e xadrez ao mesmo tempo.
@@ -2549,7 +2582,152 @@ if (typeof document !== 'undefined') (function () {
   function edRegister(id, d) { if (d && Array.isArray(d.pts)) { EDS[id] = d; if (edId === id) ED = d; if (!$('panel-edital').hidden) renderEdital(); } }
   for (const [id, f] of [['sjp', 'edital.json'], ['cd', 'edital-camara.json'], ['ep', 'edital-erros.json']]) fetch(f).then(r => (r.ok ? r.json() : null)).then(d => edRegister(id, d)).catch(() => {});
 
-  function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'edital') renderEdital(); if (name === 'erros') { if (rvView.fracos) showFracos(); else showReview(rvView.fila); } }
+  /* ---- Busca de cartões ----
+     Procura por palavra-chave no enunciado (e, se marcado, na justificativa), na matéria e no nome do deck. Ignora acento e maiúscula.
+     "a b" exige as duas palavras; "a ou b" aceita qualquer uma; aspas procuram a frase. A sessão usa só o que sobrar da seleção. */
+  const bsNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+  let bsIdx = null, bsIdxKey = '', bsRes = [], bsOff = new Set(), bsShown = 60, bsTimer = 0, bsTerms = [];
+  function bsIndex() {
+    const key = lists.length + ':' + lists.reduce((a, l) => a + l.items.length, 0);
+    if (bsIdx && bsIdxKey === key) return bsIdx;
+    const seen = new Set(), out = [];
+    for (const l of lists) for (const q of l.items) {
+      const id = qkey(q); if (seen.has(id) || flags[id]) continue; seen.add(id);
+      out.push({ id, q, deck: l.name, juris: !!l.juris, nq: bsNorm(q.q), nc: bsNorm(q.c), nm: bsNorm(q.m + ' ' + l.name + ' ' + (q.t || '')) });
+    }
+    bsIdxKey = key; return (bsIdx = out);
+  }
+  // Consulta -> lista de alternativas (OU); cada alternativa é uma lista de termos (E).
+  function bsParse(s) {
+    const alts = [[]];
+    const re = /"([^"]+)"|(\S+)/g; let m;
+    while ((m = re.exec(s))) {
+      if (m[2] && /^(ou|\|)$/i.test(m[2])) { if (alts[alts.length - 1].length) alts.push([]); continue; }
+      const t = bsNorm(m[1] || m[2]).trim(); if (t.length >= 2 || (m[1] && t)) alts[alts.length - 1].push(t);
+    }
+    return alts.filter(a => a.length);
+  }
+  function bsStatus(id) {
+    const r = srs[id];
+    if (!r || !r.n) return 'novo';
+    if (r.s === 1 && r.d <= today()) return 'vencido';
+    return r.w > 0 ? 'errei' : 'ok';
+  }
+  function bsRun() {
+    const qs = $('bs-q').value, alts = bsParse(qs), inC = $('bs-c').checked, subj = $('bs-subj').value, gg = $('bs-g').value, st = $('bs-st').value;
+    bsTerms = [...new Set(alts.flat())]; bsOff = new Set(); bsShown = 60; bsRes = [];
+    if (!alts.length) { bsPaint(qs); return; }
+    for (const e of bsIndex()) {
+      if (subj && !subjectsOf(e.q.m).includes(subj)) continue;
+      if (gg && (gg === 'c') !== !!e.q.g) continue;
+      const s = bsStatus(e.id);
+      if (st === 'errei' && !(srs[e.id] && srs[e.id].w > 0)) continue;
+      if (st === 'novo' && s !== 'novo') continue;
+      if (st === 'vencido' && s !== 'vencido') continue;
+      let best = 0;
+      for (const a of alts) {
+        let sc = 0, ok = true;
+        for (const t of a) { if (e.nq.includes(t)) sc += 3; else if (e.nm.includes(t)) sc += 2; else if (inC && e.nc.includes(t)) sc += 1; else { ok = false; break; } }
+        if (ok && sc > best) best = sc;
+      }
+      if (best) bsRes.push({ e, sc: best, s });
+    }
+    bsRes.sort((a, b) => b.sc - a.sc);
+    bsPaint(qs);
+  }
+  // Trecho com a palavra destacada.
+  function bsSnip(text, terms) {
+    const raw = String(text || ''), n = bsNorm(raw);
+    // bsNorm preserva o comprimento (NFD sem marcas combinantes só troca letra acentuada por base), exceto ao juntar espaços.
+    let pos = -1, len = 0;
+    if (n.length === raw.length) for (const t of terms) { const i = n.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) { pos = i; len = t.length; } }
+    const from = Math.max(0, pos < 0 ? 0 : pos - 60), to = Math.min(raw.length, from + 220), part = raw.slice(from, to), out = [];
+    if (from > 0) out.push('… ');
+    if (n.length !== raw.length) { out.push(part); } else {
+      const np = n.slice(from, to); let i = 0;
+      while (i < part.length) {
+        let hit = -1, hl = 0;
+        for (const t of terms) { const k = np.indexOf(t, i); if (k >= 0 && (hit < 0 || k < hit)) { hit = k; hl = t.length; } }
+        if (hit < 0) { out.push(part.slice(i)); break; }
+        if (hit > i) out.push(part.slice(i, hit));
+        out.push(h('mark', null, part.slice(hit, hit + hl))); i = hit + hl;
+      }
+    }
+    if (to < raw.length) out.push(' …');
+    return out;
+  }
+  function bsSelected() { return bsRes.filter(r => !bsOff.has(r.e.id)); }
+  function bsPaint(qs) {
+    const box = $('bs-out'); box.textContent = '';
+    if (!bsParse(qs).length) { box.append(h('p', { class: 'note' }, 'Digite uma ou mais palavras. Exemplos: desapropriação · ato administrativo · "prazo em dobro" · usucapião ou posse')); return; }
+    if (!bsRes.length) { box.append(h('p', { class: 'note' }, 'Nenhum cartão encontrado. Tente uma palavra mais curta (o radical já serve: "desapropria"), marque a busca nas justificativas ou retire os filtros.')); return; }
+    const sel = bsSelected(), subs = new Map();
+    for (const r of bsRes) for (const s of subjectsOf(r.e.q.m)) subs.set(s, (subs.get(s) || 0) + 1);
+    const dup = new Map(); for (const r of bsRes) { const k = bsNorm(r.e.q.q).slice(0, 60); dup.set(k, (dup.get(k) || 0) + 1); }
+    const nd = [...dup.values()].filter(v => v > 1).reduce((a, v) => a + v, 0);
+    box.append(h('p', null, h('b', null, bsRes.length.toLocaleString('pt-BR') + (bsRes.length === 1 ? ' cartão' : ' cartões')),
+      ' · ' + [...subs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s, v]) => s.replace(/^Direito /, '') + ' ' + v).join(' · ')));
+    if (bsRes.length > 1500) box.append(h('p', { class: 'note' }, 'Resultado muito amplo. Acrescente outra palavra ou use os filtros para estudar algo mais específico.'));
+    if (nd) box.append(h('p', { class: 'note' }, nd + ' desses cartões começam com o mesmo texto de outro do resultado (versões parecidas em decks diferentes).'));
+    // Sessão
+    const size = h('select', { id: 'bs-size', 'aria-label': 'Quantidade de cartões na sessão' }, ...[['0', 'Todos'], ['10', '10'], ['20', '20'], ['30', '30'], ['50', '50']].map(([v, l]) => h('option', { value: v }, l)));
+    const ord = h('select', { id: 'bs-ord', 'aria-label': 'Ordem dos cartões' }, h('option', { value: 'r' }, 'Ordem aleatória'), h('option', { value: 'w' }, 'Os que mais errei primeiro'), h('option', { value: 'b' }, 'Melhor correspondência'));
+    const go = h('button', { type: 'button', class: 'btn primary', id: 'bs-go', onclick: () => bsStart() }, 'Estudar estes ' + sel.length + (sel.length === 1 ? ' cartão' : ' cartões'));
+    if (!sel.length) go.disabled = true;
+    box.append(h('div', { class: 'bs-bar' }, h('label', null, 'Quantos ', size), h('label', null, 'Ordem ', ord), go),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { bsOff = new Set(); bsPaint(qs); } }, 'Marcar todos'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => { bsOff = new Set(bsRes.map(r => r.e.id)); bsPaint(qs); } }, 'Desmarcar todos')));
+    const ul = h('ul', { class: 'bs-list' });
+    for (const r of bsRes.slice(0, bsShown)) {
+      const cb = h('input', { type: 'checkbox', 'aria-label': 'Incluir este cartão', onchange: ev => { if (ev.target.checked) bsOff.delete(r.e.id); else bsOff.add(r.e.id); const b = $('bs-go'); const n = bsSelected().length; b.textContent = 'Estudar estes ' + n + (n === 1 ? ' cartão' : ' cartões'); b.disabled = !n; } });
+      cb.checked = !bsOff.has(r.e.id);
+      const stTag = { novo: ['dim', 'novo'], vencido: ['bad', 'na fila'], errei: ['bad', 'errei'], ok: ['ok', 'acertando'] }[r.s];
+      ul.append(h('li', { class: 'bs-item' }, h('label', { class: 'bs-chk' }, cb),
+        h('div', { class: 'bs-body' }, h('p', { class: 'bs-q' }, bsSnip(r.e.q.q, bsTerms)),
+          $('bs-c').checked && bsNorm(r.e.q.c).split(' ').length && bsTerms.some(t => r.e.nc.includes(t)) && !bsTerms.some(t => r.e.nq.includes(t)) ? h('p', { class: 'note bs-c' }, 'Na justificativa: ', bsSnip(r.e.q.c, bsTerms)) : null,
+          h('p', { class: 'bs-meta' }, h('span', { class: 'tag ' + (r.e.q.g ? 'ok' : 'bad') }, r.e.q.g ? 'Certo' : 'Errado'), ' ', h('span', { class: 'tag ' + stTag[0] }, stTag[1]), ' ', h('small', null, subjectsOf(r.e.q.m).join(', ').replace(/Direito /g, '') + ' · ' + r.e.deck)))));
+    }
+    box.append(ul);
+    if (bsRes.length > bsShown) box.append(h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn small', onclick: () => { bsShown += 60; bsPaint(qs); } }, 'Mostrar mais (' + (bsRes.length - bsShown) + ' restantes)')));
+  }
+  function bsStart() {
+    let sel = bsSelected().map(r => r); if (!sel.length) return;
+    const ord = $('bs-ord').value, size = +$('bs-size').value, q0 = $('bs-q').value.trim();
+    const keyOf = r => { const x = srs[r.e.id]; return x ? (x.w || 0) : 0; };
+    if (ord === 'w') sel.sort((a, b) => keyOf(b) - keyOf(a) || Math.random() - .5);
+    else if (ord === 'b') sel.sort((a, b) => b.sc - a.sc);
+    else for (let i = sel.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sel[i], sel[j]] = [sel[j], sel[i]]; }
+    if (size && sel.length > size) sel = sel.slice(0, size);
+    const cards = sel.map(r => Object.assign({ id: r.e.id, p: null }, r.e.q)), ids = new Set(cards.map(c => c.id));
+    startFixed(cards, 'Busca: ' + q0, () => bsStart2(q0, ids));
+    if (F) { F.againLabel = 'Estudar de novo esta busca'; F.backLabel = 'Voltar à busca'; F.back = () => openBusca(true); }
+  }
+  // Repete a mesma seleção (os mesmos cartões, em nova ordem).
+  function bsStart2(q0, ids) {
+    const cards = bsIndex().filter(e => ids.has(e.id)).map(e => Object.assign({ id: e.id, p: null }, e.q));
+    for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+    startFixed(cards, 'Busca: ' + q0, () => bsStart2(q0, ids));
+    if (F) { F.againLabel = 'Estudar de novo esta busca'; F.backLabel = 'Voltar à busca'; F.back = () => openBusca(true); }
+  }
+  let bsInit = false;
+  function buscaInit() {
+    if (!bsInit) {
+      bsInit = true;
+      const go = () => { clearTimeout(bsTimer); bsTimer = setTimeout(bsRun, 180); };
+      $('bs-q').addEventListener('input', go); $('bs-q').addEventListener('keydown', ev => { if (ev.key === 'Enter') { clearTimeout(bsTimer); bsRun(); } });
+      for (const id of ['bs-c', 'bs-subj', 'bs-g', 'bs-st']) $(id).addEventListener('change', bsRun);
+      $('bs-clear').addEventListener('click', () => { $('bs-q').value = ''; bsRun(); $('bs-q').focus(); });
+    }
+    const sel = $('bs-subj'), cur = sel.value; sel.textContent = ''; sel.append(h('option', { value: '' }, 'Todas as matérias'));
+    for (const s of subjectCounts()) sel.append(h('option', { value: s.name }, s.name + ' (' + (s.atk + s.def) + ')'));
+    sel.value = cur; if (!$('bs-out').childNodes.length) bsRun();
+  }
+  function openBusca(keep) {
+    setApp('home'); $('home').hidden = true; $('btn-home').hidden = false;
+    document.body.classList.add('edv'); showTab('busca'); if (keep === true && bsRes.length) bsRun(); window.scrollTo(0, 0);
+    if (keep !== true) setTimeout(() => $('bs-q').focus(), 50);
+  }
+  function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'edital') renderEdital(); if (name === 'busca') buscaInit(); if (name === 'erros') { if (rvView.fracos) showFracos(); else showReview(rvView.fila); } }
   TABS.forEach(t => $('tab-' + t).addEventListener('click', () => showTab(t)));
   $('opt-reforco').checked = !!prefs.reforco;
   $('opt-reforco').addEventListener('change', ev => { prefs.reforco = ev.target.checked; store.set('xq.prefs', prefs); });
@@ -2880,7 +3058,8 @@ if (typeof document !== 'undefined') (function () {
       !F.n ? h('p', { class: 'note sum-note' }, 'Troque a matéria ou o tipo de cartão, ou importe um deck na aba Questões.') : null,
       h('div', { class: 'row' },
         ...(F.edBlock ? edBlockButtons() : []),
-        F.n ? h('button', { type: 'button', class: F.edBlock ? 'btn' : 'btn primary', onclick: () => F.again ? F.again() : startCards(F.decks ? { decks: F.decks, label: F.label } : null) }, F.again ? (F.againLabel || 'Nova sessão de pontos fracos') : 'Nova sessão igual') : null,
+        ...(F.back ? [h('button', { type: 'button', class: 'btn', onclick: F.back }, F.backLabel || 'Voltar')] : []),
+        F.n ? h('button', { type: 'button', class: F.edBlock || F.back ? 'btn' : 'btn primary', onclick: () => F.again ? F.again() : startCards(F.decks ? { decks: F.decks, label: F.label } : null) }, F.again ? (F.againLabel || 'Nova sessão de pontos fracos') : 'Nova sessão igual') : null,
         h('button', { type: 'button', class: F.n ? 'btn' : 'btn primary', onclick: openSetup }, 'Mudar as opções'),
         F.bad ? h('button', { type: 'button', class: 'btn', onclick: () => { errView.game = F.id; rvView.fila = false; if (prefs.cenario) { prefs.cenario = false; store.set('xq.prefs', prefs); applyScenic(); } showTab('erros'); $('panel-erros').scrollIntoView({ block: 'nearest' }); } }, 'Ver os erros desta sessão') : null)].filter(Boolean));
     $('deck-note').textContent = '';
@@ -3177,7 +3356,8 @@ if (typeof document !== 'undefined') (function () {
       card('cards', 'Flashcards', 'Revisão direta dos cartões, por matéria, com a fila de fixação.', liveCards ? 'Sessão em andamento' : due ? due + (due === 1 ? ' cartão na fila para hoje' : ' cartões na fila para hoje') : '', () => openSetup('cards')));
     extra.append(h('button', { type: 'button', class: 'btn', onclick: () => openEdital('sjp') }, 'Edital · SJP'),
       h('button', { type: 'button', class: 'btn', onclick: () => openEdital('cd') }, 'Edital · Câmara'),
-      h('button', { type: 'button', class: 'btn', onclick: () => openEdital('ep') }, 'Erros PGM Curitiba'));
+      h('button', { type: 'button', class: 'btn', onclick: () => openEdital('ep') }, 'Erros PGM Curitiba'),
+      h('button', { type: 'button', class: 'btn', onclick: () => openBusca() }, 'Buscar cartões'));
     const fresh = recentLists();
     if (fresh.length) extra.append(h('button', { type: 'button', class: 'btn fresh', onclick: openNewStuff }, 'New Stuff'), h('span', null, fresh.length + (fresh.length === 1 ? ' deck adicionado' : ' decks adicionados') + ' nos últimos ' + NEW_DAYS + ' dias'));
   }
