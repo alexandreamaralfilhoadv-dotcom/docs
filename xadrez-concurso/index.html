@@ -2502,7 +2502,7 @@ if (typeof document !== 'undefined') (function () {
     const box = $('edital'), opened = new Set([...box.querySelectorAll('details.ed[open]')].map(d => d.getAttribute('data-g'))); box.textContent = '';
     clearTimeout(edTimer);
     box.append(h('div', { class: 'row' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Edital' },
-      [['sjp', 'SJP · Advogado'], ['cd', 'Câmara · Registro e Redação']].map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': edId === id ? 'true' : 'false', onclick: () => { if (edId !== id) { useEd(id); renderEdital(); } } }, lb)))));
+      [['sjp', 'SJP · Advogado'], ['cd', 'Câmara · Registro e Redação'], ['ep', 'Erros PGM Curitiba']].map(([id, lb]) => h('button', { type: 'button', 'aria-pressed': edId === id ? 'true' : 'false', onclick: () => { if (edId !== id) { useEd(id); renderEdital(); } } }, lb)))));
     if (!ED) { box.append(h('p', { class: 'note' }, 'Carregando o edital…')); edTimer = setTimeout(() => { if (!$('panel-edital').hidden) renderEdital(); }, 1500); return; }
     if (bank !== 'ok') { box.append(h('p', { class: 'note' }, 'Carregando o banco de questões…')); edTimer = setTimeout(() => { if (!$('panel-edital').hidden) renderEdital(); }, 1500); return; }
     const idx = edIndex(), M = edMetrics(), t = today(), left = edDay(ED.prova) - t, wkp = edWeek(), wk = wkp.pts;
@@ -2547,7 +2547,7 @@ if (typeof document !== 'undefined') (function () {
     box.append(h('p', { class: 'note' }, 'A ligação entre cartões e pontos é automática (unidade da trilha e palavras do ponto) e pode errar. O status "Automático" usa os cartões: Revisar se há cartão vencido ou acerto abaixo de 70%; Dominado com dez respostas, 85% de acerto e nenhum erro em 14 dias. Escolha um status à mão para sobrepor.'));
   }
   function edRegister(id, d) { if (d && Array.isArray(d.pts)) { EDS[id] = d; if (edId === id) ED = d; if (!$('panel-edital').hidden) renderEdital(); } }
-  for (const [id, f] of [['sjp', 'edital.json'], ['cd', 'edital-camara.json']]) fetch(f).then(r => (r.ok ? r.json() : null)).then(d => edRegister(id, d)).catch(() => {});
+  for (const [id, f] of [['sjp', 'edital.json'], ['cd', 'edital-camara.json'], ['ep', 'edital-erros.json']]) fetch(f).then(r => (r.ok ? r.json() : null)).then(d => edRegister(id, d)).catch(() => {});
 
   function showTab(name) { for (const t of TABS) { $('tab-' + t).setAttribute('aria-selected', t === name); $('panel-' + t).hidden = t !== name; } if (name === 'desempenho') renderPerf(); if (name === 'edital') renderEdital(); if (name === 'erros') { if (rvView.fracos) showFracos(); else showReview(rvView.fila); } }
   TABS.forEach(t => $('tab-' + t).addEventListener('click', () => showTab(t)));
@@ -3176,7 +3176,8 @@ if (typeof document !== 'undefined') (function () {
       card('chess', 'StudyChess', 'Xadrez em que cada captura vale uma questão: acerte para ficar com a peça ou para salvar a sua.', liveGame ? 'Partida em andamento' : '', () => openSetup('chess')),
       card('cards', 'Flashcards', 'Revisão direta dos cartões, por matéria, com a fila de fixação.', liveCards ? 'Sessão em andamento' : due ? due + (due === 1 ? ' cartão na fila para hoje' : ' cartões na fila para hoje') : '', () => openSetup('cards')));
     extra.append(h('button', { type: 'button', class: 'btn', onclick: () => openEdital('sjp') }, 'Edital · SJP'),
-      h('button', { type: 'button', class: 'btn', onclick: () => openEdital('cd') }, 'Edital · Câmara'));
+      h('button', { type: 'button', class: 'btn', onclick: () => openEdital('cd') }, 'Edital · Câmara'),
+      h('button', { type: 'button', class: 'btn', onclick: () => openEdital('ep') }, 'Erros PGM Curitiba'));
     const fresh = recentLists();
     if (fresh.length) extra.append(h('button', { type: 'button', class: 'btn fresh', onclick: openNewStuff }, 'New Stuff'), h('span', null, fresh.length + (fresh.length === 1 ? ' deck adicionado' : ' decks adicionados') + ' nos últimos ' + NEW_DAYS + ' dias'));
   }
@@ -3497,7 +3498,7 @@ if (typeof document !== 'undefined') (function () {
       srsCol = db.doc('data/users/' + uid + '/caderno').collection('srs'); loadSrsCloud();
       trailCol = db.doc('data/users/' + uid + '/caderno').collection('trilha');
       edCol = db.doc('data/users/' + uid + '/caderno').collection('edital');
-      edCol.get().then(snap => { for (const d of snap.docs) { if (d.id === 'estado') withEd('sjp', () => edMerge(d.data())); else if (d.id === 'estado-cd') withEd('cd', () => edMerge(d.data())); } withEd('sjp', edSave); withEd('cd', edSave); if (!$('panel-edital').hidden) renderEdital(); }).catch(() => {});
+      edCol.get().then(snap => { for (const d of snap.docs) { if (d.id === 'estado') withEd('sjp', () => edMerge(d.data())); else if (d.id === 'estado-cd') withEd('cd', () => edMerge(d.data())); else if (d.id === 'estado-ep') withEd('ep', () => edMerge(d.data())); } withEd('sjp', edSave); withEd('cd', edSave); withEd('ep', edSave); if (!$('panel-edital').hidden) renderEdital(); }).catch(() => {});
       trailCol.get().then(snap => { for (const d of snap.docs) if (d.id === 'estado') mergeTrail(d.data()); saveTrail(); if (app === 'trail' && !(F && F.lesson)) renderTrail(); if (app === 'home') renderHome(); }).catch(() => {});
       flagCol = db.doc('data/users/' + uid + '/caderno').collection('sinalizadas');
       flagCol.get().then(snap => {

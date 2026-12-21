@@ -1,0 +1,432 @@
+{
+ "v": 1,
+ "edital": "ep",
+ "nome": "Erros da PGM Curitiba (33 questões) · plano de estudo em ciclos",
+ "prova": "2027-04-04",
+ "groups": [
+  {
+   "g": "Administrativo e bens públicos",
+   "a": 1,
+   "b": 2
+  },
+  {
+   "g": "Constitucional",
+   "a": 3,
+   "b": 6
+  },
+  {
+   "g": "Servidores e previdência",
+   "a": 7,
+   "b": 8
+  },
+  {
+   "g": "Tributário",
+   "a": 9,
+   "b": 12
+  },
+  {
+   "g": "Processo e Fazenda Pública",
+   "a": 13,
+   "b": 16
+  },
+  {
+   "g": "Urbanístico e Ambiental",
+   "a": 17,
+   "b": 21
+  },
+  {
+   "g": "Civil e registros",
+   "a": 22,
+   "b": 23
+  }
+ ],
+ "pts": [
+  {
+   "n": 1,
+   "g": "Administrativo e bens públicos",
+   "t": "Licitações em Curitiba: ETP e pesquisa de preços (Q8)",
+   "x": "Q8 da prova (gabarito preliminar: Q8 C). Q8: pesquisa de preços e estudo técnico preliminar nas licitações de Curitiba. ESTUDE: ATOS_REGULAMENTADORES_LEI_14133_CURITIBA.docx. DISPOSITIVOS E JULGADOS: Decreto 384/2023 (arts. 4º, 6º, 7º, 14, 17, 18, 26, 28); Decreto 383/2023 (arts. 6º, 10, 11, 12, 15); Decretos 700 e 701/2023; Lei 14.133/2021. A CONFERIR: Texto consolidado do leis.org (20/10/2026): conferir no Diário Oficial. Possível recurso: a alternativa C trata de conteúdo do Decreto 384, não do 700."
+  },
+  {
+   "n": 2,
+   "g": "Administrativo e bens públicos",
+   "t": "Bens públicos: usucapião, detenção e reivindicatória do Município (Q10, Q69)",
+   "x": "Q10, Q69 da prova (gabarito preliminar: Q10 C; Q69 D). Q10: bens públicos, impossibilidade de usucapião e ocupação irregular como mera detenção; Q69: ação reivindicatória do Município contra ocupante de imóvel público, usucapião e direito de retenção por benfeitorias. ESTUDE: administrativo - bens públicos (rev. 15.02.2023).pdf; processo_civil - proced. especiais - ações possessórias.pdf; STF - Súmulas Vinculantes, Súmulas e Temas de RG.md; STJ - Súmulas e Temas Repetitivos.md. DISPOSITIVOS E JULGADOS: CC arts. 98 a 102, 1.196, 1.208, 1.219, 1.220, 1.228; CF arts. 183, §3º e 191, p. único; CPC arts. 373, I e 557; Súmulas 340/STF, 619 e 637/STJ; AgRg no REsp 1.470.182/RN (Info 551); REsp 1.484.304/DF e 1.296.964/DF. A CONFERIR: Regime da CDRU não localizado; requisitos da reivindicatória só em doutrina; inteiro teor do Info 551 não lido."
+  },
+  {
+   "n": 3,
+   "g": "Constitucional",
+   "t": "Controle de constitucionalidade de lei municipal e ADPF (Q21, Q25)",
+   "x": "Q21, Q25 da prova (gabarito preliminar: Q21 B; Q25 A). Q21: controle de constitucionalidade de lei municipal, Súmula 347 do STF e limites do controle pela Administração; Q25: competência para normas gerais, PPP, controle de lei municipal no STF e efeitos da ADPF. ESTUDE: Direito-Constitucional-Resumo-Completo-Rodrigo-Marengo.pdf; 09-DIREITO CONSTITUCIONAL.pdf; STF - Súmulas Vinculantes, Súmulas e Temas de RG.md; Lei 9.882/1999 e Lei 11.079/2004 (Planalto). DISPOSITIVOS E JULGADOS: CF arts. 22 XXVII, 30 I e II, 52 X, 66 §§1º e 4º, 67, 71 III, 125 §2º; Súmula 347/STF (MS 25888 AgR, 2023); SV 42; ADI 5548; ADIs 3.406 e 3.470; Lei 11.079/2004 arts. 1º e 2º §4º III; Lei 9.882/1999 arts. 1º, 4º, 10, 11. A CONFERIR: Jurisprudência sobre PPP de obra pública não localizada; texto do art. 67 da CF não conferido."
+  },
+  {
+   "n": 4,
+   "g": "Constitucional",
+   "t": "Competências do Município: interesse local e matéria ambiental (Q27, Q30)",
+   "x": "Q27, Q30 da prova (gabarito preliminar: Q27 E; Q30 E). Q27: competências do Município, sacolas plásticas, servidor com dependente com deficiência, transporte em dia de eleição, horário do comércio e dos bancos; Q30: competência do Município em matéria ambiental, interesse local e harmonia com os demais entes. ESTUDE: STF - Súmulas Vinculantes, Súmulas e Temas de RG.md; STJ - Súmulas e Temas Repetitivos.md; AMBIENTAL_URBANISTICO_FAFIPA_DISPOSITIVOS_E_CASOS.pdf. DISPOSITIVOS E JULGADOS: CF arts. 22 I, 23 VI, 24 VI e §1º, 30 I, II e V; LC 140/2011 art. 9º XIV; Res. CONAMA 237/1997 art. 6º; Lei 8.112/1990 art. 98; SV 38; Súmula 419/STF; Súmula 19/STJ; Temas STF 145, 272, 970, 1.056 e 1.097. A CONFERIR: ADPF sobre transporte em dia de eleição: número e tese não localizados; resultado concreto do RE 586224 a conferir."
+  },
+  {
+   "n": 5,
+   "g": "Constitucional",
+   "t": "Regiões metropolitanas e Estatuto da Metrópole (Q20, Q76)",
+   "x": "Q20, Q76 da prova (gabarito preliminar: Q20 C; Q76 A). Q20: regiões metropolitanas, titularidade do saneamento básico e imprescritibilidade da reparação do dano ambiental; Q76: plano de desenvolvimento urbano integrado e plano diretor municipal, na Lei do Estatuto da Metrópole. ESTUDE: Estatuto da Metrópole (Legproc); Documento sem nome (Drive 1bSkl3J8wLS_OtrSax3d26vWES-VTRml9nq7jQEcOQZE); STF - Súmulas Vinculantes, Súmulas e Temas de RG.md. DISPOSITIVOS E JULGADOS: CF art. 25 §3º e art. 182 §1º; Lei 13.089/2015 arts. 2º, 5º, 8º, 9º, 10, 11, 12; ADI 1.841; ADI 1.842 (saneamento, 2013); ADPF 863; Tema 999/STF. A CONFERIR: Modulação na ADI 1.842 não localizada (conferir o inteiro teor); sem jurisprudência do STF sobre regiões metropolitanas além das listadas."
+  },
+  {
+   "n": 6,
+   "g": "Constitucional",
+   "t": "Liberdade religiosa, laicidade e intervenção em políticas públicas (Q26, Q59)",
+   "x": "Q26, Q59 da prova (gabarito preliminar: Q26 A; Q59 E). Q26: liberdade religiosa e laicidade do Estado na jurisprudência do STF; Q59: intervenção judicial em políticas públicas, Tema 698 da repercussão geral. ESTUDE: STF - Súmulas Vinculantes, Súmulas e Temas de RG.md; Direito-Constitucional-Resumo-Completo-Rodrigo-Marengo.pdf; Revisão na Mão - PGM Curitiba.pdf; Direitos_Garantias_Fundamentais_MATERIAL_ESTUDO_v2.docx. DISPOSITIVOS E JULGADOS: CF arts. 5º VI e VIII, 19 I, 196, 210 §1º; Temas STF 1.086, 953, 952, 1.069 e 698 (RE 684.612, 2023); ADPF 45 MC; ADPF 347; Tema 548/STF; REsp 1.537.530. A CONFERIR: Números dos julgados sobre ensino religioso confessional e sacrifício ritual não localizados; item 3 do Tema 698 só em paráfrase."
+  },
+  {
+   "n": 7,
+   "g": "Servidores e previdência",
+   "t": "Servidores municipais: concurso, licenças, greve e temporários (Q29, Q32)",
+   "x": "Q29, Q32 da prova (gabarito preliminar: Q29 A; Q32 B). Q29: servidores municipais, licença à adotante e ao pai solo, desconto de dias de greve, contratação temporária, iniciativa em lei orgânica e teto dos procuradores; Q32: concurso público, cadastro de reserva, gestante, pessoas com deficiência e visão monocular. ESTUDE: STF - Súmulas Vinculantes, Súmulas e Temas de RG.md; STJ - Súmulas e Temas Repetitivos.md; Decreto 9.508/2018 (Planalto, trechos). DISPOSITIVOS E JULGADOS: CF arts. 7º XVIII, 37 II, IV, VIII, IX e XI, 61 §1º II a; Lei 8.112/1990 art. 207; Decreto 9.508/2018 arts. 4º, 5º, 7º; Temas STF 223, 510, 531, 612, 683, 782, 784, 973 e 1.182; Súmula 377/STJ. A CONFERIR: Extensão ao pai adotante solo (Tema 1.182) a conferir; Lei 14.126/2021 (visão monocular) não localizada. Q32 é possível recurso (assertiva V)."
+  },
+  {
+   "n": 8,
+   "g": "Servidores e previdência",
+   "t": "Previdência complementar do servidor de Curitiba (Q95)",
+   "x": "Q95 da prova (gabarito preliminar: Q95 A). Q95: previdência complementar do servidor de Curitiba, teto do RGPS nos benefícios do regime próprio e contribuição de inativos. ESTUDE: Lei Municipal 15.072/2017 (Drive 1NtfLRMkDpwckiZMclfwv_Mg9xL_lxI-s); QUADRO_MESTRE_ESTATUTO_PREVIDENCIA_CURITIBA. DISPOSITIVOS E JULGADOS: CF art. 40 §§14 a 16 e art. 149 §§1º e 1º-A; Lei 15.072/2017 arts. 1º, 2º, 3º, 5º, 7º, 8º, 29, 34; LC 133/2021 arts. 36 e 37; ADI 5502 (j. 09/06/2026). A CONFERIR: LC 133/2021 só via quadro-mestre (texto não lido); ADI 5502 a conferir."
+  },
+  {
+   "n": 9,
+   "g": "Tributário",
+   "t": "IPTU e ISS em Curitiba (Q37, Q51)",
+   "x": "Q37, Q51 da prova (gabarito preliminar: Q37 C; Q51 B). Q37: atualização da base de cálculo do IPTU, limite de majoração e responsabilidade do locatário; Q51: ISSQN, regime de tributação fixa de sociedade de advogados constituída como limitada. ESTUDE: ISS_ITBI_IPTU_MATERIAL_ESTUDO.pdf (IPTU.4, IPTU.6, ISS.8); Legislacao_PGM_Curitiba_parte5 (leis.org, 20/10/2026). DISPOSITIVOS E JULGADOS: CF art. 156 §1º III (EC 132/2023); CTN arts. 97 §2º e 123; LC 40/2001 (CTM) arts. 10, 34 a 38-A; DL 406/1968 art. 9º §§1º e 3º; Súmulas 160, 399 e 614/STJ; Súmula 663/STF; Tema 918/STF (RE 940.769); ARE 820.303; EAREsp 31.084/MS. A CONFERIR: Lei municipal do limite de majoração 2026 a 2029 não localizada; DL 406 só em trechos."
+  },
+  {
+   "n": 10,
+   "g": "Tributário",
+   "t": "IBS e Comitê Gestor: fiscalização e representação (Q38)",
+   "x": "Q38 da prova (gabarito preliminar: Q38 B). Q38: IBS, fiscalização conjunta, Comitê Gestor e representação judicial. ESTUDE: Reforma_Tributaria_Consumo_CGIBS_MATERIAL_ESTUDO 17 11.docx (itens 8.1 a 8.4). DISPOSITIVOS E JULGADOS: CF art. 156-B §2º V e VI (EC 132/2023); LC 227/2026 arts. 2º, 4º e 5º; LC 214/2025 arts. 324 a 326 e 480 §2º. A CONFERIR: Rateio de custos e multas (art. 4º §2º) só em resumo do Planalto; sem jurisprudência."
+  },
+  {
+   "n": 11,
+   "g": "Tributário",
+   "t": "Processo administrativo tributário de Curitiba (Q40)",
+   "x": "Q40 da prova (gabarito preliminar: Q40 E). Q40: processo administrativo tributário de Curitiba, prazos, instâncias e efeito da ação judicial. ESTUDE: Legislacao_PGM_Curitiba_parte5 (leis.org, 20/10/2026); Tributario_Administracao_e_PAT_Curitiba_MATERIAL_ESTUDO.docx. DISPOSITIVOS E JULGADOS: LC 40/2001 (CTM Curitiba) arts. 92 a 94, 96 a 105, 107, 109, 111. A CONFERIR: Texto consolidado: conferir no Diário Oficial; sem jurisprudência."
+  },
+  {
+   "n": 12,
+   "g": "Tributário",
+   "t": "Execução fiscal: prescrição intercorrente e art. 40 da LEF (Q43)",
+   "x": "Q43 da prova (gabarito preliminar: Q43 E). Q43: prescrição intercorrente na execução fiscal e o art. 40 da LEF. ESTUDE: EXECUCAO_FISCAL_MATERIAL_ESTUDO.md (item 16 e exceção de pré-executividade); STJ - Súmulas e Temas Repetitivos.md. DISPOSITIVOS E JULGADOS: Lei 6.830/1980 art. 40 e §§1º a 5º; Súmulas 106, 314 e 393/STJ; Temas STJ 566 a 571; Tema 390/STF. A CONFERIR: Art. 40 lido em resumo do Planalto; teor literal das teses a conferir."
+  },
+  {
+   "n": 13,
+   "g": "Processo e Fazenda Pública",
+   "t": "Intimação eletrônica e prerrogativas da Fazenda (prazos) (Q54, Q89)",
+   "x": "Q54, Q89 da prova (gabarito preliminar: Q54 D; Q89 B). Q54: intimação eletrônica por portal, Lei do Processo Eletrônico, e a Fazenda Pública; Q89: prerrogativas da Fazenda Pública na Justiça do Trabalho, prazo em dobro, dias úteis, depósito recursal e custas. ESTUDE: Revisão na Mão - PGM Curitiba.pdf (seção Prazo em dobro); Recursos_ProcTrabalho_MATERIAL_ESTUDO.docx; Decreto Lei 779-69.pdf (Legproc). DISPOSITIVOS E JULGADOS: Lei 11.419/2006 arts. 2º, 4º, 5º; CPC art. 183; DL 779/1969 art. 1º II a VI; CLT arts. 775, 790-A, 899 §10; Lei 13.467/2017; Súmulas 303 e 436/TST (não decidem a questão). A CONFERIR: Lei 11.419 em resumo; texto da CLT e IN 3/TST não lidos."
+  },
+  {
+   "n": 14,
+   "g": "Processo e Fazenda Pública",
+   "t": "Jurisdição nacional e competência (Q56)",
+   "x": "Q56 da prova (gabarito preliminar: Q56 A). Q56: limites da jurisdição nacional, competência territorial, competência absoluta e relativa, e conexão. ESTUDE: Revisão na Mão - PGM Curitiba.pdf (Competência e foro de eleição). DISPOSITIVOS E JULGADOS: CPC arts. 21 a 25, 46, 51, 52, 54, 55, 63, 64. A CONFERIR: CPC em resumo do Planalto; Súmula 33/STJ não localizada."
+  },
+  {
+   "n": 15,
+   "g": "Processo e Fazenda Pública",
+   "t": "Juizados da Fazenda e suspensão de liminar (Q63, Q64)",
+   "x": "Q63, Q64 da prova (gabarito preliminar: Q63 B; Q64 A). Q63: Juizados Especiais da Fazenda Pública, Lei 12.153/2009; Q64: suspensão de liminar contra o Poder Público, Lei 8.437/1992. ESTUDE: Revisão na Mão - PGM Curitiba.pdf (Suspensão de liminar); ESQUEMATIZACAO_FAZENDA_PUBLICA_JUIZADOS_ESPECIAIS.docx. DISPOSITIVOS E JULGADOS: Lei 12.153/2009 arts. 2º, 5º, 7º, 10, 11; LC 123/2006; CPC arts. 183 e 496 §3º II; Lei 8.437/1992 art. 4º e §§1º a 9º; AgInt no RMS 61.265/CE; AgRg no AREsp 374.299/MG. A CONFERIR: Leis em trechos e resumo; inteiros teores não lidos."
+  },
+  {
+   "n": 16,
+   "g": "Processo e Fazenda Pública",
+   "t": "Prescrição contra a Fazenda: Decreto 20.910 e renúncia (Q55, Q79)",
+   "x": "Q55, Q79 da prova (gabarito preliminar: Q55 A; Q79 A). Q55: prescrição contra a Fazenda Pública, renúncia à prescrição já consumada e recomeço do prazo; Q79: prescrição contra a Fazenda Pública, renúncia e interrupção por reconhecimento do débito. ESTUDE: Dec. 20.910 Prescrição Quinquenal.pdf; CIVIL_FAFIPA_DISPOSITIVOS_E_CASOS.pdf (item 2.3); Material de Prescrição e Decadência (Dizer o Direito). DISPOSITIVOS E JULGADOS: CC arts. 191, 192, 202; Decreto 20.910/1932 arts. 1º, 3º, 4º, 5º, 8º, 9º, 10; Súmula 383/STF. A CONFERIR: Nenhum material diz que, após renúncia à prescrição consumada, o prazo recomeça por inteiro; não há julgado do STJ sobre renúncia pela Fazenda."
+  },
+  {
+   "n": 17,
+   "g": "Urbanístico e Ambiental",
+   "t": "APP urbana: faixa marginal e Código Florestal (Q73)",
+   "x": "Q73 da prova (gabarito preliminar: Q73 E). Q73: faixa marginal de APP em área urbana consolidada e o papel da lei municipal. ESTUDE: Lei 12.651-12 - Código Florestal LEGPROC.pdf. DISPOSITIVOS E JULGADOS: Lei 12.651/2012 arts. 3º XXVI, 4º (caput, I a-e) e §10 (Lei 14.285/2021); Tema 1.010/STJ (REsp 1.770.760/SC). A CONFERIR: Planalto lido por resumo."
+  },
+  {
+   "n": 18,
+   "g": "Urbanístico e Ambiental",
+   "t": "Princípio da precaução e campos eletromagnéticos (Q74)",
+   "x": "Q74 da prova (gabarito preliminar: Q74 C). Q74: princípio da precaução e campos eletromagnéticos, segundo o STF. ESTUDE: Direito Ambiental STF.docx; Tabelas - princípios e app vs rl.docx. DISPOSITIVOS E JULGADOS: RE 627.189/SP (Plenário, 2016, Info 829); Lei 11.934/2009. A CONFERIR: Fundamentação sobre medidas motivadas, coerentes e proporcionais não localizada (ver inteiro teor)."
+  },
+  {
+   "n": 19,
+   "g": "Urbanístico e Ambiental",
+   "t": "Código de Posturas de Curitiba: baixa de responsabilidade técnica (Q78)",
+   "x": "Q78 da prova (gabarito preliminar: Q78 B). Q78: baixa da responsabilidade técnica em obra licenciada, no Código de Posturas de Curitiba. ESTUDE: Legislacao_Curitiba_Parte2.pdf (item 7). DISPOSITIVOS E JULGADOS: Lei Municipal 11.095/2004 art. 3º §2º b e §5º; art. 5º e p. único; art. 219. A CONFERIR: Transcrição da rodada anterior, não relida."
+  },
+  {
+   "n": 20,
+   "g": "Urbanístico e Ambiental",
+   "t": "Desapropriação e passivo ambiental (Q72)",
+   "x": "Q72 da prova (gabarito preliminar: Q72 B). Q72: responsabilidade pela recuperação de imóvel histórico degradado, depois de desapropriação em que o passivo já foi descontado. ESTUDE: 8 EBEJI-desapropriacao-2-28112020.pdf; Desapropriação.pdf; AMBIENTAL_URBANISTICO_FAFIPA_DISPOSITIVOS_E_CASOS.pdf (Parte 2). DISPOSITIVOS E JULGADOS: CF art. 5º XXIV; Lei 6.938/1981 art. 14 §1º; Tema 681/STJ. A CONFERIR: Julgado sobre passivo ambiental abatido da indenização não localizado; Tema 681 não conferido no site do STJ."
+  },
+  {
+   "n": 21,
+   "g": "Urbanístico e Ambiental",
+   "t": "Usucapião especial urbana e remoção de ocupantes (Q34)",
+   "x": "Q34 da prova (gabarito preliminar: Q34 B). Q34: usucapião especial urbana, competência da União para legislar sobre direito civil e limites da remoção compulsória. ESTUDE: Estatuto da Cidade - 10.257.docx; STF - Súmulas Vinculantes, Súmulas e Temas de RG.md; STJ - Súmulas e Temas Repetitivos.md. DISPOSITIVOS E JULGADOS: CF arts. 5º LIV, 22 I, 144 §8º, 183 e §3º; Lei 10.257/2001 arts. 9º, 10, 13; Tema STF 815 (RE 422.349) e 656 (RE 608.588); Súmula 340/STF; Tema STJ 985. A CONFERIR: Tese do STF sobre remoção e devido processo não localizada."
+  },
+  {
+   "n": 22,
+   "g": "Civil e registros",
+   "t": "Herança jacente e vacante (Q84)",
+   "x": "Q84 da prova (gabarito preliminar: Q84 A). Q84: herança jacente e herança vacante, prazo de cinco anos e exclusão do colateral. ESTUDE: Planalto (Código Civil, citações parciais). DISPOSITIVOS E JULGADOS: CC arts. 1.819, 1.820, 1.822 (caput e p. único), 1.844. A CONFERIR: Sem material do Drive: CPC (herança jacente) não lido, sem jurisprudência. Prioridade de leitura do texto legal."
+  },
+  {
+   "n": 23,
+   "g": "Civil e registros",
+   "t": "Registros públicos: continuidade, prioridade e matrícula de imóveis públicos (Q85)",
+   "x": "Q85 da prova (gabarito preliminar: Q85 A). Q85: Lei de Registros Públicos, princípio da continuidade, prioridade e abertura de matrícula de imóveis públicos. ESTUDE: Planalto (Lei 6.015/1973, citações parciais). DISPOSITIVOS E JULGADOS: Lei 6.015/1973 arts. 182, 186, 195, 195-A (caput, §§3º e 5º), 195-B; Decreto-Lei 58/1937. A CONFERIR: Sem material do Drive: incisos do art. 195-A e art. 195-B a conferir; sem jurisprudência."
+  }
+ ],
+ "terms": {},
+ "map": {},
+ "units": {},
+ "qmap": {
+  "8": [
+   1
+  ],
+  "10": [
+   2
+  ],
+  "69": [
+   2
+  ],
+  "21": [
+   3
+  ],
+  "25": [
+   3
+  ],
+  "27": [
+   4
+  ],
+  "30": [
+   4
+  ],
+  "20": [
+   5
+  ],
+  "76": [
+   5
+  ],
+  "26": [
+   6
+  ],
+  "59": [
+   6
+  ],
+  "29": [
+   7
+  ],
+  "32": [
+   7
+  ],
+  "95": [
+   8
+  ],
+  "37": [
+   9
+  ],
+  "51": [
+   9
+  ],
+  "38": [
+   10
+  ],
+  "40": [
+   11
+  ],
+  "43": [
+   12
+  ],
+  "54": [
+   13
+  ],
+  "89": [
+   13
+  ],
+  "56": [
+   14
+  ],
+  "63": [
+   15
+  ],
+  "64": [
+   15
+  ],
+  "55": [
+   16
+  ],
+  "79": [
+   16
+  ],
+  "73": [
+   17
+  ],
+  "74": [
+   18
+  ],
+  "78": [
+   19
+  ],
+  "72": [
+   20
+  ],
+  "34": [
+   21
+  ],
+  "84": [
+   22
+  ],
+  "85": [
+   23
+  ]
+ },
+ "plan": [
+  {
+   "w": 1,
+   "ini": "2026-12-21",
+   "fim": "2026-12-26",
+   "t": "Ciclo 1 · leitura e cartões: Administrativo e bens públicos; Constitucional",
+   "pts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "w": 2,
+   "ini": "2026-12-28",
+   "fim": "2027-01-02",
+   "t": "Ciclo 1 · Servidores e previdência; Tributário",
+   "pts": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "w": 3,
+   "ini": "2027-01-04",
+   "fim": "2027-01-09",
+   "t": "Ciclo 1 · Processo e Fazenda Pública",
+   "pts": [
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "w": 4,
+   "ini": "2027-01-11",
+   "fim": "2027-01-16",
+   "t": "Ciclo 1 · Urbanístico e Ambiental; Civil e registros (sem material no Drive: ler o texto legal)",
+   "pts": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ]
+  },
+  {
+   "w": 5,
+   "ini": "2027-01-18",
+   "fim": "2027-01-23",
+   "t": "Ciclo 2 · fixação: pontos com acerto baixo e cartões vencidos (Administrativo, Constitucional, Servidores, Tributário)",
+   "pts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "w": 6,
+   "ini": "2027-01-25",
+   "fim": "2027-01-30",
+   "t": "Ciclo 2 · fixação: Processo, Urbanístico e Ambiental, Civil",
+   "pts": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ]
+  },
+  {
+   "w": 7,
+   "ini": "2027-02-01",
+   "fim": "2027-02-06",
+   "t": "Ciclo 3 · revisão final de todos os pontos e conferência dos itens marcados como \"a conferir\"",
+   "pts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ]
+  }
+ ],
+ "dead": [
+  {
+   "d": "2027-01-16",
+   "t": "Fim do ciclo 1 (todos os pontos lidos e treinados ao menos uma vez)"
+  },
+  {
+   "d": "2027-01-30",
+   "t": "Fim do ciclo 2 (fixação dos pontos fracos)"
+  },
+  {
+   "d": "2027-02-06",
+   "t": "Fim do ciclo 3 (revisão final e conferência no texto oficial)"
+  },
+  {
+   "d": "2027-04-04",
+   "t": "Prova objetiva do edital de São José dos Pinhais"
+  }
+ ]
+}
