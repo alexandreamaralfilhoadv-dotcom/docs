@@ -105,6 +105,11 @@ details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
 <!-- TREINAR -->
 <main id="tab-treinar">
   <section id="prep">
+    <div class="field" id="mine" hidden>
+      <label for="saved">Meus textos</label>
+      <select id="saved"></select>
+      <p class="note" id="savednote"></p>
+    </div>
     <div class="field">
       <label for="title">Título do texto</label>
       <input id="title" size="40" autocomplete="off">
@@ -350,7 +355,7 @@ function blocks(raw){
   } else {
     out = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
   }
-  return out.map(t => ({ h: t.length < 90 && words(t) <= 12 && !/[.!?;:,]$/.test(t) && !BREAK.test(t), t }));
+  return out.map(t => ({ h: t.length < 90 && words(t) <= 12 && !/[.!?;:,]$/.test(t) && !BREAK.test(t.replace(/^[“"]/,'')), t }));
 }
 function firstSentence(p){
   const re = /[.!?]["”')]?\s+(?=[\p{Lu}"“(])/gu;
@@ -382,7 +387,27 @@ function refresh(){
   $('guideopts').hidden = document.querySelector('[name=modo]:checked').value !== 'guia';
   document.documentElement.style.setProperty('--size', $('size').value + 'px');
   document.documentElement.style.setProperty('--measure', $('measure').value);
+  syncSaved();
   local.set('draft', draft());
+}
+let texts = [];
+function syncSaved(){
+  const t = texts.find(x => x.titulo === $('title').value && x.texto === $('text').value);
+  $('saved').value = t ? t.id : '';
+  $('savednote').textContent = t && t.nota ? 'Atenção: ' + t.nota : '';
+}
+function loadSaved(id){
+  const t = texts.find(x => x.id === id);
+  if(!t) return;
+  $('title').value = t.titulo; $('text').value = t.texto; $('tipo').value = t.tipo || 'geral'; $('preperr').textContent = ''; refresh();
+}
+function renderSaved(list){
+  texts = list.filter(t => t && t.id && t.texto).sort((a,b) => String(a.colecao).localeCompare(String(b.colecao)) || a.ordem - b.ordem);
+  $('mine').hidden = !texts.length;
+  const groups = new Map();
+  for(const t of texts){ const k = t.colecao || 'Outros textos'; if(!groups.has(k)) groups.set(k, el('optgroup', {label:k})); groups.get(k).append(el('option', {value:t.id, textContent:`${t.titulo} (${words(t.texto)} palavras)`})); }
+  $('saved').replaceChildren(el('option', {value:'', textContent:'Escolha um texto salvo'}), ...groups.values());
+  syncSaved();
 }
 function useExample(){ const i = EXAMPLE.indexOf('\n'); $('title').value = EXAMPLE.slice(0,i) + ' (exemplo)'; $('text').value = EXAMPLE.slice(i).trim(); $('tipo').value = 'geral'; refresh(); }
 
@@ -749,6 +774,7 @@ document.querySelectorAll('[data-train]').forEach(b => b.onclick = () => { docum
 addEventListener('hashchange', () => tab(location.hash.slice(1)));
 $('go').onclick = prepare;
 $('sample').onclick = useExample;
+$('saved').onchange = e => loadSaved(e.target.value);
 $('file').onchange = e => { const f = e.target.files[0]; if(f) openFile(f); e.target.value = ''; };
 for(const id of ['title','text','tipo','ppm','size','measure','vlines']) $(id).addEventListener('input', refresh);
 document.querySelectorAll('[name=modo]').forEach(r => r.addEventListener('change', refresh));
@@ -769,6 +795,14 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
   try{
     db = await window.claude.use('db');
     if(!db) return;
+    let first = true;
+    db.collection('textos').onSnapshot(snap => {
+      renderSaved(snap.docs.map(d => ({...d.data()})));
+      if(first && texts.length){
+        first = false;
+        if(!$('text').value.trim() || $('title').value.endsWith('(exemplo)')) loadSaved(texts[0].id);
+      }
+    }, () => {});
     db.collection('sessoes').onSnapshot(snap => {
       remote = snap.docs.map(d => ({...d.data()}));
       note.textContent = 'As sessões ficam guardadas na própria página e acompanham você em outros aparelhos.';
