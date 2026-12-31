@@ -402,7 +402,7 @@ function loadSaved(id){
   $('title').value = t.titulo; $('text').value = t.texto; $('tipo').value = t.tipo || 'geral'; $('preperr').textContent = ''; refresh();
 }
 function renderSaved(list){
-  texts = list.filter(t => t && t.id && t.texto).sort((a,b) => String(a.colecao).localeCompare(String(b.colecao)) || a.ordem - b.ordem);
+  texts = list.filter(t => t && t.id && t.texto).sort((a,b) => (a.aula || 1) - (b.aula || 1) || a.ordem - b.ordem);
   $('mine').hidden = !texts.length;
   const groups = new Map();
   for(const t of texts){ const k = t.colecao || 'Outros textos'; if(!groups.has(k)) groups.set(k, el('optgroup', {label:k})); groups.get(k).append(el('option', {value:t.id, textContent:`${t.titulo} (${words(t.texto)} palavras)`})); }
